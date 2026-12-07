@@ -9,6 +9,7 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
+import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
 import { TipoDocumento } from '../../../core/models/usuario.model';
 import {
@@ -47,6 +48,8 @@ export class Register {
   readonly error = signal<string | null>(null);
   readonly tipos: TipoDocumento[] = ['CC', 'TI', 'CE', 'PA'];
   readonly passwordHint = PASSWORD_RULES_HINT;
+  readonly isProd = environment.production;
+  readonly apiHostLabel = environment.apiHostLabel;
 
   readonly form = this.fb.nonNullable.group(
     {

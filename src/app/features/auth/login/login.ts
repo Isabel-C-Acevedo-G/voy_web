@@ -1,8 +1,17 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ElementRef, ViewChild, inject, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  ViewChild,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
@@ -12,7 +21,7 @@ import { AuthService } from '../../../core/services/auth.service';
   styleUrl: './login.css',
   host: { class: 'block w-full min-h-screen' },
 })
-export class Login {
+export class Login implements AfterViewInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
@@ -24,15 +33,58 @@ export class Login {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly flash = this.auth.flash;
+  readonly isProd = environment.production;
+  readonly apiHostLabel = environment.apiHostLabel;
+  /** Nombres no estándar: Chrome ignora menos el autofill de login. */
+  readonly fieldUser = `voy_u_${Date.now().toString(36)}`;
+  readonly fieldPass = `voy_p_${Date.now().toString(36)}`;
 
   readonly form = this.fb.nonNullable.group({
     username: ['', Validators.required],
     password: ['', Validators.required],
   });
 
+  private userEdited = false;
+  private clearTimers: ReturnType<typeof setTimeout>[] = [];
+  private readonly onAutofillAnim = (ev: AnimationEvent) => {
+    if (ev.animationName === 'voyAutofillStart' && !this.userEdited) {
+      this.clearCredentials();
+    }
+  };
+
+  ngAfterViewInit(): void {
+    this.clearCredentials();
+    const userEl = this.usernameInput?.nativeElement;
+    const passEl = this.passwordInput?.nativeElement;
+    userEl?.addEventListener('animationstart', this.onAutofillAnim);
+    passEl?.addEventListener('animationstart', this.onAutofillAnim);
+    // Autofill tardío de Chrome: limpiar unos instantes si el usuario aún no escribió.
+    for (const ms of [0, 50, 150, 400, 800]) {
+      this.clearTimers.push(
+        setTimeout(() => {
+          if (!this.userEdited) {
+            this.clearCredentials();
+          }
+        }, ms),
+      );
+    }
+  }
+
+  ngOnDestroy(): void {
+    for (const t of this.clearTimers) {
+      clearTimeout(t);
+    }
+    this.usernameInput?.nativeElement.removeEventListener('animationstart', this.onAutofillAnim);
+    this.passwordInput?.nativeElement.removeEventListener('animationstart', this.onAutofillAnim);
+  }
+
+  markEdited(): void {
+    this.userEdited = true;
+  }
+
   submit(): void {
     this.error.set(null);
-    // Chrome autofill a menudo pinta el DOM sin disparar input → el FormControl queda vacío.
+    this.userEdited = true;
     this.syncFromDom();
 
     const username = this.form.controls.username.getRawValue().trim();
@@ -58,8 +110,11 @@ export class Login {
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
         if (err.status === 401) {
+          const localHint = this.isProd
+            ? ''
+            : ' En local solo existen usuarios de la BD SQLite (no los de producción/Neon).';
           this.error.set(
-            'Credenciales inválidas. Revisa que el correo sea exactamente el del registro (sin typos) y la clave.',
+            `Credenciales inválidas. Revisa correo y clave.${localHint}`,
           );
           return;
         }
@@ -78,5 +133,17 @@ export class Login {
     const user = (domUser || this.form.controls.username.value || '').trim();
     const pass = domPass || this.form.controls.password.value || '';
     this.form.patchValue({ username: user, password: pass }, { emitEvent: false });
+  }
+
+  private clearCredentials(): void {
+    this.form.reset({ username: '', password: '' }, { emitEvent: false });
+    const userEl = this.usernameInput?.nativeElement;
+    const passEl = this.passwordInput?.nativeElement;
+    if (userEl) {
+      userEl.value = '';
+    }
+    if (passEl) {
+      passEl.value = '';
+    }
   }
 }

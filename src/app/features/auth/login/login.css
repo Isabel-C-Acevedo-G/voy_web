@@ -3,3 +3,38 @@
   width: 100%;
   min-height: 100vh;
 }
+
+/* Detecta autofill de WebKit/Chrome vía animationstart en el componente. */
+.voy-anti-autofill {
+  animation-name: voyAutofillCancel;
+}
+
+.voy-anti-autofill:-webkit-autofill {
+  animation-name: voyAutofillStart;
+  -webkit-box-shadow: 0 0 0 1000px #fff inset;
+  box-shadow: 0 0 0 1000px #fff inset;
+  transition: background-color 99999s ease-out;
+}
+
+@keyframes voyAutofillStart {
+  from {
+    opacity: 0.99;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes voyAutofillCancel {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.voy-password-mask {
+  -webkit-text-security: disc;
+  text-security: disc;
+}
