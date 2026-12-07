@@ -1,8 +1,17 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  ViewChild,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
@@ -12,33 +21,81 @@ import { AuthService } from '../../../core/services/auth.service';
   styleUrl: './login.css',
   host: { class: 'block w-full min-h-screen' },
 })
-export class Login implements OnInit {
+export class Login implements AfterViewInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  @ViewChild('usernameInput') private usernameInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('passwordInput') private passwordInput?: ElementRef<HTMLInputElement>;
+
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly flash = this.auth.flash;
+  /** Nombres no estándar: Chrome ignora menos el autofill de login. */
+  readonly fieldUser = `voy_u_${Date.now().toString(36)}`;
+  readonly fieldPass = `voy_p_${Date.now().toString(36)}`;
 
   readonly form = this.fb.nonNullable.group({
     username: ['', Validators.required],
     password: ['', Validators.required],
   });
 
-  ngOnInit(): void {
-    // flash de logout / sesión expirada
+  private userEdited = false;
+  private clearTimers: ReturnType<typeof setTimeout>[] = [];
+  private readonly onAutofillAnim = (ev: AnimationEvent) => {
+    if (ev.animationName === 'voyAutofillStart' && !this.userEdited) {
+      this.clearCredentials();
+    }
+  };
+
+  ngAfterViewInit(): void {
+    if (!environment.production) {
+      console.info(`[VOY] login API → ${environment.apiHostLabel}`);
+    }
+    this.clearCredentials();
+    const userEl = this.usernameInput?.nativeElement;
+    const passEl = this.passwordInput?.nativeElement;
+    userEl?.addEventListener('animationstart', this.onAutofillAnim);
+    passEl?.addEventListener('animationstart', this.onAutofillAnim);
+    for (const ms of [0, 50, 150, 400, 800]) {
+      this.clearTimers.push(
+        setTimeout(() => {
+          if (!this.userEdited) {
+            this.clearCredentials();
+          }
+        }, ms),
+      );
+    }
+  }
+
+  ngOnDestroy(): void {
+    for (const t of this.clearTimers) {
+      clearTimeout(t);
+    }
+    this.usernameInput?.nativeElement.removeEventListener('animationstart', this.onAutofillAnim);
+    this.passwordInput?.nativeElement.removeEventListener('animationstart', this.onAutofillAnim);
+  }
+
+  markEdited(): void {
+    this.userEdited = true;
   }
 
   submit(): void {
     this.error.set(null);
-    if (this.form.invalid) {
+    this.userEdited = true;
+    this.syncFromDom();
+
+    const username = this.form.controls.username.getRawValue().trim();
+    const password = this.form.controls.password.getRawValue();
+
+    if (!username || !password) {
       this.form.markAllAsTouched();
+      this.error.set('Escribe tu correo (o documento) y tu clave');
       return;
     }
 
-    const { username, password } = this.form.getRawValue();
     this.loading.set(true);
 
     this.auth.login(username, password).subscribe({
@@ -52,11 +109,35 @@ export class Login implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
+        if (err.status === 401) {
+          this.error.set('Credenciales inválidas. Revisa tu correo y tu clave.');
+          return;
+        }
         const detail = err.error?.detail;
         this.error.set(
           typeof detail === 'string' ? detail : 'Credenciales inválidas o usuario inactivo',
         );
       },
     });
+  }
+
+  private syncFromDom(): void {
+    const domUser = this.usernameInput?.nativeElement.value ?? '';
+    const domPass = this.passwordInput?.nativeElement.value ?? '';
+    const user = (domUser || this.form.controls.username.value || '').trim();
+    const pass = domPass || this.form.controls.password.value || '';
+    this.form.patchValue({ username: user, password: pass }, { emitEvent: false });
+  }
+
+  private clearCredentials(): void {
+    this.form.reset({ username: '', password: '' }, { emitEvent: false });
+    const userEl = this.usernameInput?.nativeElement;
+    const passEl = this.passwordInput?.nativeElement;
+    if (userEl) {
+      userEl.value = '';
+    }
+    if (passEl) {
+      passEl.value = '';
+    }
   }
 }

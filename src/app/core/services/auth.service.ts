@@ -39,7 +39,9 @@ export class AuthService {
   }
 
   login(username: string, password: string): Observable<TokenResponse> {
-    const body = new HttpParams().set('username', username).set('password', password);
+    const body = new HttpParams()
+      .set('username', username.trim())
+      .set('password', password);
     return this.http
       .post<TokenResponse>(`${this.baseUrl}/auth/login`, body.toString(), {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

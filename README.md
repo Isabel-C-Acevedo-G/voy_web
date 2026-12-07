@@ -43,8 +43,27 @@ uv run uvicorn app.main:app --reload
 
 | Comando | Uso |
 |---------|-----|
-| `npm start` | `ng serve` (desarrollo) |
-| `npm run build` | build producción |
+| `npm start` | `ng serve` (desarrollo → API `http://127.0.0.1:8000`) |
+| `npm run build` | build producción (`apiUrl` de `environment.ts`) |
+
+## Environments
+
+| Archivo | Cuándo | `apiUrl` |
+|---------|--------|----------|
+| `src/environments/environment.development.ts` | `ng serve` (fileReplacements) | `http://127.0.0.1:8000` |
+| `src/environments/environment.ts` | `ng build` / Vercel | `https://voy-api.vercel.app` |
+
+`angular.json` solo reemplaza el environment en **development**; producción usa `environment.ts` tal cual.
+
+### API URL en producción (Vercel)
+
+Producción apunta a la API en Vercel:
+
+`https://voy-api.vercel.app`
+
+Para cambiarla: edita `apiUrl` en `src/environments/environment.ts` y vuelve a desplegar el frontend.
+
+`vercel.json` fija: build `npm run build`, output `dist/voy_web/browser`, rewrite SPA → `index.html`.
 
 ## Git
 
@@ -56,3 +75,4 @@ Tags intermedios: `v0.1` … `v1.5` (fases del plan).
 - No hay seeds de datos en este repo.
 - Tema visual: Emerald (sin índigo del tutorial de clase).
 - JSON de la API en **camelCase**.
+- UI solo del rol actual (RBAC); sin banners “solo admin” a otros perfiles.
