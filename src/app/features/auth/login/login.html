@@ -14,7 +14,11 @@
     </div>
   }
   @if (error(); as err) {
-    <div class="mb-4 w-full rounded-xl bg-red-50 px-4 py-3 text-center text-sm text-red-700">
+    <div
+      class="mb-4 w-full rounded-xl bg-red-50 px-4 py-3 text-center text-sm text-red-700"
+      role="alert"
+      aria-live="assertive"
+    >
       {{ err }}
     </div>
   }
@@ -22,12 +26,12 @@
   <form
     class="w-full space-y-4 rounded-[var(--radius-card)] border border-emerald-100 bg-white p-6 shadow-sm"
     [formGroup]="form"
-    autocomplete="on"
     (ngSubmit)="submit()"
   >
     <label class="block space-y-1">
       <span class="text-sm font-medium text-emerald-800">Usuario</span>
       <input
+        #usernameInput
         type="text"
         name="username"
         formControlName="username"
@@ -43,6 +47,7 @@
     <label class="block space-y-1">
       <span class="text-sm font-medium text-emerald-800">Clave</span>
       <input
+        #passwordInput
         type="password"
         name="password"
         formControlName="password"

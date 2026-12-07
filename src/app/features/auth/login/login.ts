@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { AfterViewInit, Component, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, ViewChild, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
@@ -12,11 +12,14 @@ import { AuthService } from '../../../core/services/auth.service';
   styleUrl: './login.css',
   host: { class: 'block w-full min-h-screen' },
 })
-export class Login implements OnInit, AfterViewInit {
+export class Login {
   private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+
+  @ViewChild('usernameInput') private usernameInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('passwordInput') private passwordInput?: ElementRef<HTMLInputElement>;
 
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
@@ -27,25 +30,16 @@ export class Login implements OnInit, AfterViewInit {
     password: ['', Validators.required],
   });
 
-  ngOnInit(): void {
-    this.clearCredentials();
-  }
-
-  ngAfterViewInit(): void {
-    // Una sola limpieza tras el primer paint para vaciar autofill sin pisar lo que el usuario escribe después.
-    queueMicrotask(() => this.clearCredentials());
-  }
-
   submit(): void {
     this.error.set(null);
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
+    // Chrome autofill a menudo pinta el DOM sin disparar input → el FormControl queda vacío.
+    this.syncFromDom();
 
     const username = this.form.controls.username.getRawValue().trim();
     const password = this.form.controls.password.getRawValue();
+
     if (!username || !password) {
+      this.form.markAllAsTouched();
       this.error.set('Escribe tu correo (o documento) y tu clave');
       return;
     }
@@ -77,7 +71,12 @@ export class Login implements OnInit, AfterViewInit {
     });
   }
 
-  private clearCredentials(): void {
-    this.form.reset({ username: '', password: '' }, { emitEvent: false });
+  /** Copia valores reales del input (incl. autofill) al FormGroup. */
+  private syncFromDom(): void {
+    const domUser = this.usernameInput?.nativeElement.value ?? '';
+    const domPass = this.passwordInput?.nativeElement.value ?? '';
+    const user = (domUser || this.form.controls.username.value || '').trim();
+    const pass = domPass || this.form.controls.password.value || '';
+    this.form.patchValue({ username: user, password: pass }, { emitEvent: false });
   }
 }
