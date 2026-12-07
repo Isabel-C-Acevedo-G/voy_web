@@ -3,7 +3,12 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { EstadoUsuario, Usuario, UsuarioUpdate } from '../models/usuario.model';
+import {
+  EstadoUsuario,
+  Usuario,
+  UsuarioUpdate,
+  UsuarioUpdateResponse,
+} from '../models/usuario.model';
 
 export interface UsuarioGestion {
   nuevoEstado?: EstadoUsuario | null;
@@ -32,8 +37,8 @@ export class UsuarioService {
     return this.http.get<Usuario>(`${this.baseUrl}/${id}`);
   }
 
-  update(id: number, data: UsuarioUpdate): Observable<Usuario> {
-    return this.http.patch<Usuario>(`${this.baseUrl}/${id}`, data);
+  update(id: number, data: UsuarioUpdate): Observable<UsuarioUpdateResponse> {
+    return this.http.patch<UsuarioUpdateResponse>(`${this.baseUrl}/${id}`, data);
   }
 
   gestion(id: number, data: UsuarioGestion): Observable<Usuario> {

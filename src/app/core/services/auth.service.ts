@@ -86,6 +86,16 @@ export class AuthService {
     this.flashSignal.set(message);
   }
 
+  /** Actualiza el usuario en memoria (tras editar perfil). */
+  setUser(user: Usuario): void {
+    this.userSignal.set(user);
+  }
+
+  /** Persiste token/rol tras reemisión (p. ej. cambio de correo). */
+  refreshSession(token: string, rol: string): void {
+    this.persistSession(token, rol);
+  }
+
   homeForRole(rol: string | null | undefined): string {
     switch (rol) {
       case 'vigilante':

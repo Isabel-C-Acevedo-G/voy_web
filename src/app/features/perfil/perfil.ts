@@ -22,17 +22,24 @@ export class Perfil implements OnInit {
   readonly error = signal<string | null>(null);
   readonly ok = signal<string | null>(null);
   readonly rol = this.auth.rol;
+  readonly correoOriginal = signal('');
 
   readonly form = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.maxLength(100)]],
     telefono: [''],
-    correo: [{ value: '', disabled: true }],
+    correo: ['', [Validators.required, Validators.email]],
+    claveActual: [''],
     documento: [{ value: '', disabled: true }],
     tipoDocumento: [{ value: '', disabled: true }],
   });
 
   ngOnInit(): void {
     this.load();
+  }
+
+  get correoCambio(): boolean {
+    const actual = this.form.controls.correo.value.trim().toLowerCase();
+    return !!actual && actual !== this.correoOriginal().toLowerCase();
   }
 
   load(): void {
@@ -46,10 +53,12 @@ export class Perfil implements OnInit {
       documento: string;
       tipoDocumento: string;
     }) => {
+      this.correoOriginal.set(u.correo);
       this.form.patchValue({
         nombre: u.nombre,
         telefono: u.telefono ?? '',
         correo: u.correo,
+        claveActual: '',
         documento: u.documento,
         tipoDocumento: u.tipoDocumento,
       });
@@ -86,34 +95,61 @@ export class Perfil implements OnInit {
     }
 
     const raw = this.form.getRawValue();
+    const correo = raw.correo.trim().toLowerCase();
+    const correoCambio = correo !== this.correoOriginal().toLowerCase();
+
+    if (correoCambio && !raw.claveActual) {
+      this.error.set('Ingresa tu clave actual para confirmar el cambio de correo');
+      this.form.controls.claveActual.markAsTouched();
+      return;
+    }
+
+    const payload: {
+      nombre: string;
+      telefono: string | null;
+      correo?: string;
+      claveActual?: string;
+    } = {
+      nombre: raw.nombre.trim(),
+      telefono: raw.telefono.trim() || null,
+    };
+    if (correoCambio) {
+      payload.correo = correo;
+      payload.claveActual = raw.claveActual;
+    }
+
     this.saving.set(true);
-    this.usuariosApi
-      .update(user.idUsuario, {
-        nombre: raw.nombre,
-        telefono: raw.telefono || null,
-      })
-      .subscribe({
-        next: (updated) => {
-          this.saving.set(false);
-          this.ok.set('Perfil actualizado');
-          // refresca signal de auth
-          this.auth.me().subscribe({ error: () => undefined });
-          this.form.patchValue({
-            nombre: updated.nombre,
-            telefono: updated.telefono ?? '',
-          });
-        },
-        error: (err: HttpErrorResponse) => {
-          this.saving.set(false);
-          const detail = err.error?.detail;
-          this.error.set(
-            typeof detail === 'string'
-              ? detail
-              : Array.isArray(detail)
-                ? detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(' · ')
-                : 'No se pudo guardar',
-          );
-        },
-      });
+    this.usuariosApi.update(user.idUsuario, payload).subscribe({
+      next: (updated) => {
+        this.saving.set(false);
+        if (updated.accessToken && updated.rol) {
+          this.auth.refreshSession(updated.accessToken, updated.rol);
+        }
+        this.auth.setUser(updated);
+        this.correoOriginal.set(updated.correo);
+        this.form.patchValue({
+          nombre: updated.nombre,
+          telefono: updated.telefono ?? '',
+          correo: updated.correo,
+          claveActual: '',
+          documento: updated.documento,
+          tipoDocumento: updated.tipoDocumento,
+        });
+        this.ok.set(
+          correoCambio ? 'Correo actualizado. Ya puedes iniciar sesión con el nuevo correo.' : 'Perfil actualizado',
+        );
+      },
+      error: (err: HttpErrorResponse) => {
+        this.saving.set(false);
+        const detail = err.error?.detail;
+        this.error.set(
+          typeof detail === 'string'
+            ? detail
+            : Array.isArray(detail)
+              ? detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(' · ')
+              : 'No se pudo guardar',
+        );
+      },
+    });
   }
 }

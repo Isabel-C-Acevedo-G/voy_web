@@ -21,6 +21,13 @@ export interface Usuario {
 export interface UsuarioUpdate {
   nombre?: string;
   telefono?: string | null;
-  idRol?: number;
-  estado?: EstadoUsuario;
+  correo?: string;
+  claveActual?: string;
+}
+
+/** Respuesta de PATCH /usuarios/{id}: puede traer token nuevo si cambió el correo. */
+export interface UsuarioUpdateResponse extends Usuario {
+  accessToken?: string | null;
+  tokenType?: string | null;
+  rol?: string | null;
 }
