@@ -23,8 +23,11 @@
     <label class="block space-y-1">
       <span class="text-sm font-medium text-emerald-800">Nombre</span>
       <input
+        type="text"
+        name="name"
         formControlName="nombre"
-        class="w-full rounded-xl border border-emerald-200 px-3 py-2 outline-none focus:border-emerald-500"
+        autocomplete="name"
+        class="w-full rounded-xl border border-emerald-200 px-3 py-2 text-emerald-950 outline-none focus:border-emerald-500"
       />
     </label>
 
@@ -32,8 +35,10 @@
       <label class="block space-y-1">
         <span class="text-sm font-medium text-emerald-800">Tipo doc.</span>
         <select
+          name="tipoDocumento"
           formControlName="tipoDocumento"
-          class="w-full rounded-xl border border-emerald-200 px-3 py-2 outline-none focus:border-emerald-500"
+          autocomplete="off"
+          class="w-full rounded-xl border border-emerald-200 px-3 py-2 text-emerald-950 outline-none focus:border-emerald-500"
         >
           @for (t of tipos; track t) {
             <option [value]="t">{{ t }}</option>
@@ -43,8 +48,11 @@
       <label class="block space-y-1">
         <span class="text-sm font-medium text-emerald-800">Documento</span>
         <input
+          type="text"
+          name="documento"
           formControlName="documento"
-          class="w-full rounded-xl border border-emerald-200 px-3 py-2 outline-none focus:border-emerald-500"
+          autocomplete="off"
+          class="w-full rounded-xl border border-emerald-200 px-3 py-2 text-emerald-950 outline-none focus:border-emerald-500"
         />
       </label>
     </div>
@@ -53,16 +61,21 @@
       <span class="text-sm font-medium text-emerald-800">Correo</span>
       <input
         type="email"
+        name="email"
         formControlName="correo"
-        class="w-full rounded-xl border border-emerald-200 px-3 py-2 outline-none focus:border-emerald-500"
+        autocomplete="email"
+        class="w-full rounded-xl border border-emerald-200 px-3 py-2 text-emerald-950 outline-none focus:border-emerald-500"
       />
     </label>
 
     <label class="block space-y-1">
       <span class="text-sm font-medium text-emerald-800">Teléfono (opcional)</span>
       <input
+        type="tel"
+        name="tel"
         formControlName="telefono"
-        class="w-full rounded-xl border border-emerald-200 px-3 py-2 outline-none focus:border-emerald-500"
+        autocomplete="tel"
+        class="w-full rounded-xl border border-emerald-200 px-3 py-2 text-emerald-950 outline-none focus:border-emerald-500"
       />
     </label>
 
@@ -70,10 +83,15 @@
       <span class="text-sm font-medium text-emerald-800">Clave</span>
       <input
         type="password"
+        name="new-password"
         formControlName="clave"
-        class="w-full rounded-xl border border-emerald-200 px-3 py-2 outline-none focus:border-emerald-500"
+        autocomplete="new-password"
+        class="w-full rounded-xl border border-emerald-200 px-3 py-2 text-emerald-950 outline-none focus:border-emerald-500"
       />
-      <span class="text-xs text-emerald-600">Mín. 8 · mayúscula · minúscula · número · sin espacios</span>
+      <span class="text-xs text-emerald-600">{{ passwordHint }}</span>
+      @if (claveError(); as claveMsg) {
+        <span class="block text-xs text-red-600">{{ claveMsg }}</span>
+      }
     </label>
 
     <label class="flex items-start gap-2 text-sm text-emerald-800">
