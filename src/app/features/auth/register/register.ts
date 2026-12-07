@@ -63,19 +63,28 @@ export class Register {
 
     this.auth
       .register({
-        nombre: raw.nombre,
+        nombre: raw.nombre.trim(),
         tipoDocumento: raw.tipoDocumento,
-        documento: raw.documento,
-        correo: raw.correo,
-        telefono: raw.telefono || null,
+        documento: raw.documento.trim(),
+        correo: raw.correo.trim().toLowerCase(),
+        telefono: raw.telefono.trim() || null,
         clave: raw.clave,
         aceptaTratamientoDatos: raw.aceptaTratamientoDatos,
       })
       .subscribe({
         next: () => {
           this.loading.set(false);
-          this.auth.setFlash('Cuenta creada. Inicia sesión.');
-          void this.router.navigate(['/login']);
+          this.form.reset({
+            nombre: '',
+            tipoDocumento: 'CC',
+            documento: '',
+            correo: '',
+            telefono: '',
+            clave: '',
+            aceptaTratamientoDatos: false,
+          });
+          this.auth.setFlash('Cuenta de ciclista creada. Inicia sesión.');
+          void this.router.navigate(['/login'], { state: { fromRegister: true } });
         },
         error: (err: HttpErrorResponse) => {
           this.loading.set(false);
