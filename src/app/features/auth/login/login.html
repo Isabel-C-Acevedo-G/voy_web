@@ -6,9 +6,6 @@
       >VOY</span
     >
     <h1 class="mt-4 text-3xl font-extrabold text-emerald-950">Iniciar sesión</h1>
-    @if (!isProd) {
-      <p class="mt-2 text-xs text-emerald-700">API: {{ apiHostLabel }}</p>
-    }
   </header>
 
   @if (flash(); as msg) {
@@ -53,7 +50,6 @@
 
     <label class="block space-y-1">
       <span class="text-sm font-medium text-emerald-800">Clave</span>
-      <!-- type=text + text-security: evita el autofill agresivo de type=password -->
       <input
         #passwordInput
         type="text"
@@ -83,10 +79,4 @@
     ¿Sin cuenta?
     <a routerLink="/register" class="font-semibold text-emerald-600 hover:underline">Regístrate</a>
   </p>
-  @if (!isProd) {
-    <p class="mt-3 w-full text-center text-xs text-emerald-600">
-      Cuentas de producción (Neon) no sirven aquí. Para vaciar el autofill de Chrome:
-      chrome://settings/passwords
-    </p>
-  }
 </section>

@@ -44,12 +44,16 @@ export class Register {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
 
+  constructor() {
+    if (!environment.production) {
+      console.info(`[VOY] register API → ${environment.apiHostLabel}`);
+    }
+  }
+
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly tipos: TipoDocumento[] = ['CC', 'TI', 'CE', 'PA'];
   readonly passwordHint = PASSWORD_RULES_HINT;
-  readonly isProd = environment.production;
-  readonly apiHostLabel = environment.apiHostLabel;
 
   readonly form = this.fb.nonNullable.group(
     {

@@ -33,8 +33,6 @@ export class Login implements AfterViewInit, OnDestroy {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly flash = this.auth.flash;
-  readonly isProd = environment.production;
-  readonly apiHostLabel = environment.apiHostLabel;
   /** Nombres no estándar: Chrome ignora menos el autofill de login. */
   readonly fieldUser = `voy_u_${Date.now().toString(36)}`;
   readonly fieldPass = `voy_p_${Date.now().toString(36)}`;
@@ -53,12 +51,14 @@ export class Login implements AfterViewInit, OnDestroy {
   };
 
   ngAfterViewInit(): void {
+    if (!environment.production) {
+      console.info(`[VOY] login API → ${environment.apiHostLabel}`);
+    }
     this.clearCredentials();
     const userEl = this.usernameInput?.nativeElement;
     const passEl = this.passwordInput?.nativeElement;
     userEl?.addEventListener('animationstart', this.onAutofillAnim);
     passEl?.addEventListener('animationstart', this.onAutofillAnim);
-    // Autofill tardío de Chrome: limpiar unos instantes si el usuario aún no escribió.
     for (const ms of [0, 50, 150, 400, 800]) {
       this.clearTimers.push(
         setTimeout(() => {
@@ -110,12 +110,7 @@ export class Login implements AfterViewInit, OnDestroy {
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
         if (err.status === 401) {
-          const localHint = this.isProd
-            ? ''
-            : ' En local solo existen usuarios de la BD SQLite (no los de producción/Neon).';
-          this.error.set(
-            `Credenciales inválidas. Revisa correo y clave.${localHint}`,
-          );
+          this.error.set('Credenciales inválidas. Revisa tu correo y tu clave.');
           return;
         }
         const detail = err.error?.detail;
@@ -126,7 +121,6 @@ export class Login implements AfterViewInit, OnDestroy {
     });
   }
 
-  /** Copia valores reales del input (incl. autofill) al FormGroup. */
   private syncFromDom(): void {
     const domUser = this.usernameInput?.nativeElement.value ?? '';
     const domPass = this.passwordInput?.nativeElement.value ?? '';
