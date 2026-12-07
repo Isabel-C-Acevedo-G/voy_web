@@ -1,6 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../core/services/auth.service';
@@ -11,6 +17,19 @@ import {
   passwordErrorMessage,
   strongPasswordValidator,
 } from '../../../core/utils/password.validators';
+
+function correosIgualesValidator(group: AbstractControl): ValidationErrors | null {
+  const correo = String(group.get('correo')?.value ?? '')
+    .trim()
+    .toLowerCase();
+  const confirmacion = String(group.get('correoConfirmacion')?.value ?? '')
+    .trim()
+    .toLowerCase();
+  if (!correo || !confirmacion) {
+    return null;
+  }
+  return correo === confirmacion ? null : { correosDistintos: true };
+}
 
 @Component({
   selector: 'app-register',
@@ -29,15 +48,19 @@ export class Register {
   readonly tipos: TipoDocumento[] = ['CC', 'TI', 'CE', 'PA'];
   readonly passwordHint = PASSWORD_RULES_HINT;
 
-  readonly form = this.fb.nonNullable.group({
-    nombre: ['', [Validators.required, Validators.maxLength(100)]],
-    tipoDocumento: ['CC' as TipoDocumento, Validators.required],
-    documento: ['', [Validators.required, Validators.maxLength(20)]],
-    correo: ['', [Validators.required, Validators.email]],
-    telefono: [''],
-    clave: ['', [Validators.required, strongPasswordValidator()]],
-    aceptaTratamientoDatos: [false, Validators.requiredTrue],
-  });
+  readonly form = this.fb.nonNullable.group(
+    {
+      nombre: ['', [Validators.required, Validators.maxLength(100)]],
+      tipoDocumento: ['CC' as TipoDocumento, Validators.required],
+      documento: ['', [Validators.required, Validators.maxLength(20)]],
+      correo: ['', [Validators.required, Validators.email]],
+      correoConfirmacion: ['', [Validators.required, Validators.email]],
+      telefono: [''],
+      clave: ['', [Validators.required, strongPasswordValidator()]],
+      aceptaTratamientoDatos: [false, Validators.requiredTrue],
+    },
+    { validators: [correosIgualesValidator] },
+  );
 
   claveError(): string | null {
     const control = this.form.controls.clave;
@@ -47,6 +70,23 @@ export class Register {
     return passwordErrorMessage(control.errors);
   }
 
+  correoConfirmError(): string | null {
+    const confirm = this.form.controls.correoConfirmacion;
+    if (!confirm.touched && !this.form.touched) {
+      return null;
+    }
+    if (this.form.hasError('correosDistintos')) {
+      return 'Los correos no coinciden';
+    }
+    if (confirm.touched && confirm.hasError('required')) {
+      return 'Confirma el correo';
+    }
+    if (confirm.touched && confirm.hasError('email')) {
+      return 'Correo inválido';
+    }
+    return null;
+  }
+
   submit(): void {
     this.error.set(null);
     if (this.form.invalid) {
@@ -54,11 +94,14 @@ export class Register {
       const claveMsg = passwordErrorMessage(this.form.controls.clave.errors);
       if (claveMsg) {
         this.error.set(claveMsg);
+      } else if (this.form.hasError('correosDistintos')) {
+        this.error.set('Los correos no coinciden');
       }
       return;
     }
 
     const raw = this.form.getRawValue();
+    const correo = raw.correo.trim().toLowerCase();
     this.loading.set(true);
 
     this.auth
@@ -66,7 +109,7 @@ export class Register {
         nombre: raw.nombre.trim(),
         tipoDocumento: raw.tipoDocumento,
         documento: raw.documento.trim(),
-        correo: raw.correo.trim().toLowerCase(),
+        correo,
         telefono: raw.telefono.trim() || null,
         clave: raw.clave,
         aceptaTratamientoDatos: raw.aceptaTratamientoDatos,
@@ -79,11 +122,14 @@ export class Register {
             tipoDocumento: 'CC',
             documento: '',
             correo: '',
+            correoConfirmacion: '',
             telefono: '',
             clave: '',
             aceptaTratamientoDatos: false,
           });
-          this.auth.setFlash('Cuenta de ciclista creada. Inicia sesión.');
+          this.auth.setFlash(
+            `Cuenta de ciclista creada para ${correo}. Inicia sesión con ese mismo correo.`,
+          );
           void this.router.navigate(['/login'], { state: { fromRegister: true } });
         },
         error: (err: HttpErrorResponse) => {
