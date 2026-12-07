@@ -11,10 +11,11 @@ import { Router, RouterLink } from '@angular/router';
 
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
+import { AlertService } from '../../../core/services/alert.service';
 import { TipoDocumento } from '../../../core/models/usuario.model';
+import { registerErrorMessage } from '../../../core/utils/email-errors';
 import {
   PASSWORD_RULES_HINT,
-  cleanApiDetail,
   passwordErrorMessage,
   strongPasswordValidator,
 } from '../../../core/utils/password.validators';
@@ -41,6 +42,7 @@ function correosIgualesValidator(group: AbstractControl): ValidationErrors | nul
 })
 export class Register {
   private readonly auth = inject(AuthService);
+  private readonly alerts = inject(AlertService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
 
@@ -139,20 +141,20 @@ export class Register {
           );
           void this.router.navigate(['/login'], { state: { fromRegister: true } });
         },
-        error: (err: HttpErrorResponse) => {
+        error: (err: unknown) => {
           this.loading.set(false);
-          const detail = err.error?.detail;
-          if (typeof detail === 'string') {
-            this.error.set(cleanApiDetail(detail));
-          } else if (Array.isArray(detail)) {
-            this.error.set(
-              detail
-                .map((d: { msg?: string }) => (d.msg ? cleanApiDetail(d.msg) : ''))
-                .filter(Boolean)
-                .join(' · '),
-            );
-          } else {
-            this.error.set('No se pudo registrar');
+          try {
+            const httpErr =
+              err instanceof HttpErrorResponse
+                ? err
+                : new HttpErrorResponse({ status: 0, statusText: 'Unknown', url: '', error: err });
+            const msg = registerErrorMessage(httpErr);
+            this.error.set(msg);
+            this.alerts.error(msg);
+          } catch {
+            const fallback = 'No se pudo registrar';
+            this.error.set(fallback);
+            this.alerts.error(fallback);
           }
         },
       });

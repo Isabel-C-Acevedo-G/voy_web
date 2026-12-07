@@ -3,7 +3,9 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { AuthService } from '../../core/services/auth.service';
+import { AlertService } from '../../core/services/alert.service';
 import { UsuarioService } from '../../core/services/usuario.service';
+import { profileEmailErrorMessage } from '../../core/utils/email-errors';
 
 @Component({
   selector: 'app-perfil',
@@ -14,6 +16,7 @@ import { UsuarioService } from '../../core/services/usuario.service';
 })
 export class Perfil implements OnInit {
   private readonly auth = inject(AuthService);
+  private readonly alerts = inject(AlertService);
   private readonly usuariosApi = inject(UsuarioService);
   private readonly fb = inject(FormBuilder);
 
@@ -139,16 +142,35 @@ export class Perfil implements OnInit {
           correoCambio ? 'Correo actualizado. Ya puedes iniciar sesión con el nuevo correo.' : 'Perfil actualizado',
         );
       },
-      error: (err: HttpErrorResponse) => {
+      error: (err: unknown) => {
         this.saving.set(false);
-        const detail = err.error?.detail;
-        this.error.set(
-          typeof detail === 'string'
-            ? detail
-            : Array.isArray(detail)
-              ? detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(' · ')
-              : 'No se pudo guardar',
-        );
+        try {
+          const httpErr =
+            err instanceof HttpErrorResponse
+              ? err
+              : new HttpErrorResponse({ status: 0, statusText: 'Unknown', url: '', error: err });
+          const emailMsg = profileEmailErrorMessage(httpErr);
+          if (emailMsg) {
+            this.error.set(emailMsg);
+            this.alerts.error(emailMsg);
+            return;
+          }
+          const detail = httpErr.error?.detail;
+          const msg =
+            typeof detail === 'string'
+              ? detail
+              : detail && typeof detail === 'object' && !Array.isArray(detail) && detail.message
+                ? String(detail.message)
+                : Array.isArray(detail)
+                  ? detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(' · ')
+                  : 'No se pudo guardar';
+          this.error.set(msg);
+          this.alerts.error(msg);
+        } catch {
+          const fallback = 'No se pudo guardar';
+          this.error.set(fallback);
+          this.alerts.error(fallback);
+        }
       },
     });
   }
