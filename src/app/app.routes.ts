@@ -18,6 +18,20 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/register/register').then((m) => m.Register),
   },
   {
+    path: 'olvidar-clave',
+    title: 'Recuperar contraseña · VOY',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
+  },
+  {
+    path: 'restablecer-clave',
+    title: 'Nueva contraseña · VOY',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/reset-password/reset-password').then((m) => m.ResetPassword),
+  },
+  {
     path: '',
     title: 'Inicio · VOY',
     canActivate: [authGuard],

@@ -53,6 +53,20 @@ export class AuthService {
       );
   }
 
+  forgotPassword(correo: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.baseUrl}/auth/forgot-password`, {
+      correo: correo.trim().toLowerCase(),
+    });
+  }
+
+  resetPassword(data: {
+    token: string;
+    clave: string;
+    claveConfirmacion: string;
+  }): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.baseUrl}/auth/reset-password`, data);
+  }
+
   me(): Observable<Usuario> {
     return this.http.get<Usuario>(`${this.baseUrl}/auth/me`).pipe(
       tap((user) => this.userSignal.set(user)),
