@@ -74,13 +74,27 @@ export class Salidas implements OnInit {
   }
 
   labelIngresoId(id: number): string {
-    const i =
-      this.ingresosAll().find((x) => x.idIngreso === id) ??
-      this.activos().find((x) => x.idIngreso === id);
+    const i = this.ingresoDe(id);
     if (i) {
       return this.labelIngreso(i);
     }
     return `ingreso #${id}`;
+  }
+
+  /** Marca, color y serie de la bicicleta del ingreso. Sin texto fijo. */
+  biciDeSalida(s: Salida): Bicicleta | undefined {
+    const ingreso = this.ingresoDe(s.idIngreso);
+    if (!ingreso) {
+      return undefined;
+    }
+    return this.bicicletas().find((b) => b.idBicicleta === ingreso.idBicicleta);
+  }
+
+  private ingresoDe(id: number): Ingreso | undefined {
+    return (
+      this.ingresosAll().find((x) => x.idIngreso === id) ??
+      this.activos().find((x) => x.idIngreso === id)
+    );
   }
 
   reload(): void {

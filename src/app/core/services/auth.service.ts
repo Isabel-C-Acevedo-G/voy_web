@@ -13,10 +13,11 @@ const ROL_KEY = 'voy_rol';
 
 /** Rutas que cada rol puede abrir. Alineado con app.routes.ts. */
 function pathsForRole(rol: string | null | undefined): string[] {
-  const shared = ['/bicicletas', '/perfil', '/espacios'];
+  const comunes = ['/perfil', '/espacios'];
   if (rol === 'administrador') {
     return [
-      ...shared,
+      '/bicicletas',
+      ...comunes,
       '/reservas',
       '/ingresos',
       '/salidas',
@@ -27,9 +28,9 @@ function pathsForRole(rol: string | null | undefined): string[] {
     ];
   }
   if (rol === 'vigilante') {
-    return [...shared, '/reservas', '/ingresos', '/salidas', '/incidentes', '/notas'];
+    return [...comunes, '/reservas', '/ingresos', '/salidas', '/incidentes', '/notas'];
   }
-  return [...shared, '/reservas'];
+  return ['/bicicletas', ...comunes, '/reservas'];
 }
 
 @Injectable({ providedIn: 'root' })

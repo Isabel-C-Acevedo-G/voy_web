@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 
+import { APP_VERSION } from '../../core/app-version';
 import { VoyRol } from '../../core/models/auth.model';
 import { AuthService } from '../../core/services/auth.service';
 import { NavIcon, NavIconName } from '../../shared/nav-icon/nav-icon';
@@ -25,11 +26,17 @@ export class Sidebar {
 
   readonly user = this.auth.user;
   readonly rol = this.auth.rol;
+  readonly version = APP_VERSION;
   readonly open = signal(false);
 
   private readonly allLinks: NavLink[] = [
     { path: '/', label: 'Inicio', icon: 'home' },
-    { path: '/bicicletas', label: 'Bicicletas', icon: 'bike' },
+    {
+      path: '/bicicletas',
+      label: 'Bicicletas',
+      icon: 'bike',
+      roles: ['ciclista', 'administrador'],
+    },
     { path: '/reservas', label: 'Reservas', icon: 'calendar', roles: ['ciclista', 'administrador', 'vigilante'] },
     { path: '/perfil', label: 'Mi perfil', icon: 'user' },
     { path: '/espacios', label: 'Espacios', icon: 'grid' },

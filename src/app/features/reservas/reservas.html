@@ -46,7 +46,11 @@
       <app-loading label="Cargando reservas…" />
     } @else if (items().length === 0) {
       <p class="rounded-[var(--radius-card)] border border-dashed border-emerald-200 bg-white p-3 text-emerald-700">
-        Aún no tienes reservas. Elige un espacio libre en el formulario.
+        @if (isAdmin()) {
+          Aún no hay reservas.
+        } @else {
+          Aún no tienes reservas. Elige un espacio libre en el formulario.
+        }
       </p>
     } @else {
       <ul class="space-y-3 pb-2">
@@ -64,6 +68,9 @@
                 <p class="font-semibold text-emerald-950">
                   Reserva #{{ r.idReserva }} · {{ labelEspacio(r.idEspacio) }}
                 </p>
+                @if (isAdmin()) {
+                  <p class="text-sm text-emerald-800">Usuario #{{ r.idUsuario }}</p>
+                }
                 <p class="text-sm text-emerald-700">
                   Creada {{ asDate(r.fechaReserva) | date: 'short' }} · vence
                   {{ asDate(r.fechaExpiracion) | date: 'short' }}

@@ -39,6 +39,8 @@ export class Reservas implements OnInit {
   readonly saving = signal(false);
   readonly now = signal(Date.now());
 
+  readonly isAdmin = computed(() => this.auth.rol() === 'administrador');
+
   readonly form = this.fb.nonNullable.group({
     idEspacio: ['', Validators.required],
   });
@@ -61,36 +63,45 @@ export class Reservas implements OnInit {
     this.loading.set(true);
     this.error.set(null);
 
+    const apply = (list: Reserva[]) => {
+      this.items.set(list);
+      this.page.set(1);
+      this.loading.set(false);
+    };
+
+    const onError = (err: HttpErrorResponse) => {
+      this.loading.set(false);
+      this.error.set(this.errMsg(err));
+    };
+
+    this.espaciosApi.list({ estado: 'libre', activo: true }).subscribe({
+      next: (list) => this.libres.set(list),
+      error: () => this.libres.set([]),
+    });
+
+    // Admin: la API devuelve todas. No se vuelve a filtrar en el cliente.
+    if (this.isAdmin()) {
+      this.reservasApi.list().subscribe({ next: apply, error: onError });
+      return;
+    }
+
     const run = (idUsuario: number) => {
-      this.reservasApi.list({ idUsuario }).subscribe({
-        next: (list) => {
-          this.items.set(list);
-          this.page.set(1);
-          this.loading.set(false);
-        },
-        error: (err: HttpErrorResponse) => {
-          this.loading.set(false);
-          this.error.set(this.errMsg(err));
-        },
-      });
-      this.espaciosApi.list({ estado: 'libre', activo: true }).subscribe({
-        next: (list) => this.libres.set(list),
-        error: () => this.libres.set([]),
-      });
+      this.reservasApi.list({ idUsuario }).subscribe({ next: apply, error: onError });
     };
 
     const user = this.auth.user();
     if (user) {
       run(user.idUsuario);
-    } else {
-      this.auth.me().subscribe({
-        next: (u) => run(u.idUsuario),
-        error: () => {
-          this.loading.set(false);
-          this.error.set('No se pudo cargar el usuario');
-        },
-      });
+      return;
     }
+
+    this.auth.me().subscribe({
+      next: (u) => run(u.idUsuario),
+      error: () => {
+        this.loading.set(false);
+        this.error.set('No se pudo cargar el usuario');
+      },
+    });
   }
 
   /** Normaliza ISO naive del API como UTC (para DatePipe y “Quedan”). */
