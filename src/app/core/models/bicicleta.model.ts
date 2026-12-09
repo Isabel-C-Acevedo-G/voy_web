@@ -7,9 +7,10 @@ export interface Bicicleta {
   idBicicleta: number;
   idPropietario: number;
   marca: string;
-  modelo: string;
+  modelo: string | null;
   color: string;
   tipo: TipoBicicleta | null;
+  tipoOtro: string | null;
   numeroSerie: string;
   foto: string | null;
   estado: EstadoBicicleta;
@@ -19,17 +20,17 @@ export interface Bicicleta {
 
 export interface BicicletaCreate {
   marca: string;
-  modelo?: string;
   color: string;
   tipo?: TipoBicicleta | null;
+  tipoOtro?: string | null;
   numeroSerie: string;
   foto?: string | null;
 }
 
 export interface BicicletaUpdate {
   marca?: string;
-  modelo?: string;
   color?: string;
   tipo?: TipoBicicleta | null;
+  tipoOtro?: string | null;
   foto?: string | null;
 }

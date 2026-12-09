@@ -107,8 +107,8 @@
           >
             <div class="flex items-start justify-between gap-2">
               <div>
-                <h3 class="font-bold text-emerald-950">{{ b.marca }} {{ b.modelo }}</h3>
-                <p class="text-sm text-emerald-700">{{ b.color }} · {{ b.tipo || 'Sin tipo' }}</p>
+                <h3 class="font-bold text-emerald-950">{{ b.marca }}{{ b.modelo ? ' ' + b.modelo : '' }}</h3>
+                <p class="text-sm text-emerald-700">{{ b.color }} · {{ etiquetaTipo(b) }}</p>
               </div>
               <span
                 class="rounded-full px-2.5 py-0.5 text-xs font-medium"

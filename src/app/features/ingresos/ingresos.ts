@@ -72,7 +72,7 @@ export class Ingresos implements OnInit {
   }
 
   labelBici(b: Bicicleta): string {
-    return `${b.marca} ${b.modelo} · ${b.numeroSerie}`;
+    return `${b.marca}${b.modelo ? ' ' + b.modelo : ''} · ${b.numeroSerie}`;
   }
 
   labelReserva(r: Reserva): string {

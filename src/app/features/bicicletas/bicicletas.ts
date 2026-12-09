@@ -120,7 +120,7 @@ export class Bicicletas implements OnInit {
       marca: b.marca,
       color: b.color,
       tipo: b.tipo ?? '',
-      tipoCual: b.tipo === 'otra' ? b.modelo : '',
+      tipoCual: b.tipo === 'otra' ? (b.tipoOtro ?? '') : '',
       numeroSerie: b.numeroSerie,
     });
     this.form.controls.numeroSerie.disable();
@@ -136,6 +136,13 @@ export class Bicicletas implements OnInit {
       tipoCual: '',
       numeroSerie: '',
     });
+  }
+
+  etiquetaTipo(b: Bicicleta): string {
+    if (b.tipo === 'otra') {
+      return b.tipoOtro?.trim() || 'Otra';
+    }
+    return b.tipo || 'Sin tipo';
   }
 
   campoError(control: AbstractControl, vacio: string): string | null {
@@ -172,7 +179,7 @@ export class Bicicletas implements OnInit {
           color: raw.color,
           tipo,
           numeroSerie: raw.numeroSerie,
-          ...(tipo === 'otra' && cual ? { modelo: cual } : {}),
+          ...(tipo === 'otra' ? { tipoOtro: cual } : {}),
         })
         .subscribe({
           next: () => {
@@ -194,7 +201,7 @@ export class Bicicletas implements OnInit {
         marca: raw.marca,
         color: raw.color,
         tipo,
-        ...(tipo === 'otra' && cual ? { modelo: cual } : {}),
+        tipoOtro: tipo === 'otra' ? cual : null,
       })
       .subscribe({
         next: () => {
