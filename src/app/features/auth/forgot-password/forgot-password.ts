@@ -15,7 +15,7 @@ export const FORGOT_PASSWORD_MESSAGE =
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './forgot-password.html',
   styleUrl: './forgot-password.css',
-  host: { class: 'block w-full min-h-screen' },
+  host: { class: 'block h-full min-h-0 w-full overflow-y-auto' },
 })
 export class ForgotPassword {
   private readonly auth = inject(AuthService);

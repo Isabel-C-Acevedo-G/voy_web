@@ -32,7 +32,7 @@ function clavesIgualesValidator(group: AbstractControl): ValidationErrors | null
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './reset-password.html',
   styleUrl: './reset-password.css',
-  host: { class: 'block w-full min-h-screen' },
+  host: { class: 'block h-full min-h-0 w-full overflow-y-auto' },
 })
 export class ResetPassword implements OnInit {
   private readonly auth = inject(AuthService);
