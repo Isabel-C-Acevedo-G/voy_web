@@ -64,5 +64,17 @@ main.page-enter > *:not(router-outlet) {
 /* Hover suave en cards de datos */
 article,
 li.rounded-\[var\(--radius-card\)\] {
-  transition: box-shadow 160ms ease, transform 160ms ease;
+  transition: box-shadow 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .animate-fade-in {
+    animation: none;
+  }
+
+  article,
+  li.rounded-\[var\(--radius-card\)\] {
+    transition: none;
+  }
 }

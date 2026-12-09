@@ -5,6 +5,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@
 
 import { Rol } from '../../core/models/rol.model';
 import { EstadoUsuario, Usuario } from '../../core/models/usuario.model';
+import { AlertService } from '../../core/services/alert.service';
 import { AuthService } from '../../core/services/auth.service';
 import { RolService } from '../../core/services/rol.service';
 import { UsuarioService } from '../../core/services/usuario.service';
@@ -22,6 +23,7 @@ export class Usuarios implements OnInit {
   private readonly usuariosApi = inject(UsuarioService);
   private readonly rolesApi = inject(RolService);
   private readonly auth = inject(AuthService);
+  private readonly alerts = inject(AlertService);
   private readonly fb = inject(FormBuilder);
 
   readonly items = signal<Usuario[]>([]);
@@ -112,6 +114,7 @@ export class Usuarios implements OnInit {
       .subscribe({
         next: () => {
           this.saving.set(false);
+          this.alerts.success('Cambios del usuario guardados.');
           this.selectedId.set(null);
           this.reload();
         },

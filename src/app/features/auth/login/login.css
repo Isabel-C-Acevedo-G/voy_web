@@ -34,6 +34,13 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .voy-anti-autofill,
+  .voy-anti-autofill:-webkit-autofill {
+    animation: none;
+  }
+}
+
 .voy-password-mask {
   -webkit-text-security: disc;
   text-security: disc;

@@ -9,6 +9,7 @@ import { Espacio } from '../../core/models/espacio.model';
 import { Ingreso } from '../../core/models/ingreso.model';
 import { Nota, TipoMovimiento } from '../../core/models/nota.model';
 import { Salida } from '../../core/models/salida.model';
+import { AlertService } from '../../core/services/alert.service';
 import { AuthService } from '../../core/services/auth.service';
 import { BicicletaService } from '../../core/services/bicicleta.service';
 import { EspacioService } from '../../core/services/espacio.service';
@@ -38,6 +39,7 @@ export class Notas implements OnInit {
   private readonly bicicletasApi = inject(BicicletaService);
   private readonly espaciosApi = inject(EspacioService);
   private readonly auth = inject(AuthService);
+  private readonly alerts = inject(AlertService);
   private readonly fb = inject(FormBuilder);
 
   readonly items = signal<Nota[]>([]);
@@ -189,6 +191,7 @@ export class Notas implements OnInit {
       .subscribe({
         next: () => {
           this.saving.set(false);
+          this.alerts.success('Nota creada.');
           this.createForm.reset({
             tipoMovimiento: 'ingreso',
             idMovimiento: '',

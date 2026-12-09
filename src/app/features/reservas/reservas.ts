@@ -5,6 +5,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@
 
 import { Espacio } from '../../core/models/espacio.model';
 import { Reserva } from '../../core/models/reserva.model';
+import { AlertService } from '../../core/services/alert.service';
 import { AuthService } from '../../core/services/auth.service';
 import { EspacioService } from '../../core/services/espacio.service';
 import { ReservaService } from '../../core/services/reserva.service';
@@ -23,6 +24,7 @@ export class Reservas implements OnInit {
   private readonly reservasApi = inject(ReservaService);
   private readonly espaciosApi = inject(EspacioService);
   private readonly auth = inject(AuthService);
+  private readonly alerts = inject(AlertService);
   private readonly fb = inject(FormBuilder);
 
   readonly items = signal<Reserva[]>([]);
@@ -133,6 +135,7 @@ export class Reservas implements OnInit {
     this.reservasApi.create(idEspacio, user.idUsuario).subscribe({
       next: () => {
         this.saving.set(false);
+        this.alerts.success('Reserva registrada.');
         this.form.reset({ idEspacio: '' });
         this.reload();
       },
@@ -147,8 +150,15 @@ export class Reservas implements OnInit {
     if (r.estado !== 'activa') {
       return;
     }
+    const confirmar = window.confirm('¿Cancelar esta reserva? Dejará de estar activa.');
+    if (!confirmar) {
+      return;
+    }
     this.reservasApi.cancelar(r.idReserva).subscribe({
-      next: () => this.reload(),
+      next: () => {
+        this.alerts.success('Reserva cancelada.');
+        this.reload();
+      },
       error: (err: HttpErrorResponse) => this.error.set(this.errMsg(err)),
     });
   }

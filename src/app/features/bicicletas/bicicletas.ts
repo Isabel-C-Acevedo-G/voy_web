@@ -4,6 +4,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { Bicicleta, TipoBicicleta } from '../../core/models/bicicleta.model';
+import { AlertService } from '../../core/services/alert.service';
 import { AuthService } from '../../core/services/auth.service';
 import { BicicletaService } from '../../core/services/bicicleta.service';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
@@ -19,6 +20,7 @@ import { FormListPage } from '../../shared/form-list-page/form-list-page';
 export class Bicicletas implements OnInit {
   private readonly bicicletasApi = inject(BicicletaService);
   private readonly auth = inject(AuthService);
+  private readonly alerts = inject(AlertService);
   private readonly fb = inject(FormBuilder);
 
   readonly items = signal<Bicicleta[]>([]);
@@ -167,6 +169,7 @@ export class Bicicletas implements OnInit {
         .subscribe({
           next: () => {
             this.saving.set(false);
+            this.alerts.success('Bicicleta registrada.');
             this.cancelForm();
             this.reload();
           },
@@ -188,6 +191,7 @@ export class Bicicletas implements OnInit {
       .subscribe({
         next: () => {
           this.saving.set(false);
+          this.alerts.success('Bicicleta actualizada.');
           this.cancelForm();
           this.reload();
         },

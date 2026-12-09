@@ -4,6 +4,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { Espacio } from '../../core/models/espacio.model';
+import { AlertService } from '../../core/services/alert.service';
 import { AuthService } from '../../core/services/auth.service';
 import { EspacioService } from '../../core/services/espacio.service';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
@@ -20,6 +21,7 @@ import { ListPage } from '../../shared/list-page/list-page';
 export class Espacios implements OnInit {
   private readonly espaciosApi = inject(EspacioService);
   private readonly auth = inject(AuthService);
+  private readonly alerts = inject(AlertService);
   private readonly fb = inject(FormBuilder);
 
   readonly items = signal<Espacio[]>([]);
@@ -94,6 +96,7 @@ export class Espacios implements OnInit {
     req.subscribe({
       next: () => {
         this.saving.set(false);
+        this.alerts.success(id == null ? 'Espacio creado.' : 'Espacio actualizado.');
         this.editingId.set(null);
         this.form.reset({ codigo: '', activo: true });
         this.reload();

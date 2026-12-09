@@ -7,6 +7,7 @@ import { catchError, of } from 'rxjs';
 import { Bicicleta } from '../../core/models/bicicleta.model';
 import { Incidente, TipoIncidente } from '../../core/models/incidente.model';
 import { Usuario } from '../../core/models/usuario.model';
+import { AlertService } from '../../core/services/alert.service';
 import { AuthService } from '../../core/services/auth.service';
 import { BicicletaService } from '../../core/services/bicicleta.service';
 import { IncidenteService } from '../../core/services/incidente.service';
@@ -26,6 +27,7 @@ export class Incidentes implements OnInit {
   private readonly bicicletasApi = inject(BicicletaService);
   private readonly usuariosApi = inject(UsuarioService);
   private readonly auth = inject(AuthService);
+  private readonly alerts = inject(AlertService);
   private readonly fb = inject(FormBuilder);
 
   readonly items = signal<Incidente[]>([]);
@@ -117,6 +119,7 @@ export class Incidentes implements OnInit {
       .subscribe({
         next: () => {
           this.saving.set(false);
+          this.alerts.success('Incidente registrado.');
           this.form.reset({
             tipo: 'daño',
             descripcion: '',
@@ -137,7 +140,10 @@ export class Incidentes implements OnInit {
       return;
     }
     this.incidentesApi.update(i.idIncidente, { estado: 'cerrado' }).subscribe({
-      next: () => this.reload(),
+      next: () => {
+        this.alerts.success('Incidente cerrado.');
+        this.reload();
+      },
       error: (err: HttpErrorResponse) => this.error.set(this.errMsg(err)),
     });
   }
