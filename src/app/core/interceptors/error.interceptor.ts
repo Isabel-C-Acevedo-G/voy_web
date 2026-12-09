@@ -14,7 +14,7 @@ function detailMessage(err: HttpErrorResponse): string {
   if (Array.isArray(detail)) {
     return detail.map((item: { msg?: string }) => item.msg ?? '').filter(Boolean).join(' · ');
   }
-  return err.message || 'Error de red';
+  return err.message || 'No hay conexión. Revisa la red e inténtalo de nuevo.';
 }
 
 function isAuthPublic(url: string): boolean {
@@ -37,17 +37,17 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       const message = detailMessage(err);
 
       if (err.status === 401 && !isAuthPublic(req.url)) {
-        auth.logout('Sesión expirada o no autenticado');
+        auth.logout('Tu sesión venció. Vuelve a iniciar sesión.');
         return throwError(() => err);
       }
 
       if (err.status === 403) {
         if (message.toLowerCase().includes('inactivo')) {
-          auth.logout('Usuario inactivo');
+          auth.logout('Tu cuenta está inactiva. Pide a un administrador que la active.');
         } else if (!isAuthPublic(req.url)) {
           // La pantalla Sin permiso la decide el roleGuard. Un 403 de un
           // listado auxiliar (p. ej. usuarios al abrir Incidentes) no saca al vigilante.
-          const text = message || 'No tienes permiso para esta operación';
+          const text = message || 'No tienes permiso para esto. Vuelve al inicio o pide ayuda a un administrador.';
           alerts.warning(text);
         }
         return throwError(() => err);
