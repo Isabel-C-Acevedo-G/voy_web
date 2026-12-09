@@ -39,6 +39,9 @@
         autocomplete="name"
         class="w-full rounded-xl border border-emerald-200 px-3 py-2 text-emerald-950 outline-none focus:border-emerald-500"
       />
+      @if (campoError(form.controls.nombre, 'Escribe el nombre.'); as msg) {
+        <span class="block text-xs text-red-600">{{ msg }}</span>
+      }
     </label>
 
     <div class="grid w-full gap-4 sm:grid-cols-2">
@@ -64,6 +67,9 @@
           autocomplete="off"
           class="w-full rounded-xl border border-emerald-200 px-3 py-2 text-emerald-950 outline-none focus:border-emerald-500"
         />
+        @if (campoError(form.controls.documento, 'Escribe el documento.'); as msg) {
+          <span class="block text-xs text-red-600">{{ msg }}</span>
+        }
       </label>
     </div>
 
@@ -76,6 +82,9 @@
         autocomplete="email"
         class="w-full rounded-xl border border-emerald-200 px-3 py-2 text-emerald-950 outline-none focus:border-emerald-500"
       />
+      @if (campoError(form.controls.correo, 'Escribe un correo.'); as msg) {
+        <span class="block text-xs text-red-600">{{ msg }}</span>
+      }
     </label>
 
     <label class="block space-y-1">
@@ -118,10 +127,15 @@
       }
     </label>
 
-    <label class="flex items-start gap-2 text-sm text-emerald-800">
-      <input type="checkbox" formControlName="aceptaTratamientoDatos" class="mt-1" />
-      <span>Acepto el tratamiento de datos (Ley 1581)</span>
-    </label>
+    <div class="space-y-1">
+      <label class="flex items-start gap-2 text-sm text-emerald-800">
+        <input type="checkbox" formControlName="aceptaTratamientoDatos" class="mt-1" />
+        <span>Acepto el tratamiento de datos (Ley 1581)</span>
+      </label>
+      @if (campoError(form.controls.aceptaTratamientoDatos, 'Acepta el tratamiento de datos.'); as msg) {
+        <span class="block text-xs text-red-600">{{ msg }}</span>
+      }
+    </div>
 
     <button
       type="submit"

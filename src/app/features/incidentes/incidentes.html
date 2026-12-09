@@ -43,6 +43,9 @@
           rows="3"
           class="w-full rounded-xl border border-emerald-200 px-3 py-2"
         ></textarea>
+        @if (campoError(form.controls.descripcion, 'Escribe la descripción.'); as msg) {
+          <span class="block text-xs text-red-600">{{ msg }}</span>
+        }
       </label>
       <label class="block space-y-1">
         <span class="text-sm font-medium text-emerald-800">Usuario involucrado (opcional)</span>

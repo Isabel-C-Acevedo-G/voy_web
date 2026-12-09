@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { Rol } from '../../core/models/rol.model';
 import { EstadoUsuario, Usuario } from '../../core/models/usuario.model';
@@ -79,6 +79,13 @@ export class Usuarios implements OnInit {
 
   cancelGestion(): void {
     this.selectedId.set(null);
+  }
+
+  campoError(control: AbstractControl, vacio: string): string | null {
+    if (!control.touched || !control.invalid) {
+      return null;
+    }
+    return vacio;
   }
 
   submitGestion(): void {

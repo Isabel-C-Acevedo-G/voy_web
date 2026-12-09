@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { Espacio } from '../../core/models/espacio.model';
 import { Reserva } from '../../core/models/reserva.model';
@@ -102,6 +102,13 @@ export class Reservas implements OnInit {
 
   estaPorVencer(r: Reserva): boolean {
     return r.estado === 'activa' && this.minutosRestantes(r.fechaExpiracion) <= 5;
+  }
+
+  campoError(control: AbstractControl, vacio: string): string | null {
+    if (!control.touched || !control.invalid) {
+      return null;
+    }
+    return vacio;
   }
 
   submit(): void {

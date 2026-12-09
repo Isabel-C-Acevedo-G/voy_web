@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { Bicicleta, TipoBicicleta } from '../../core/models/bicicleta.model';
 import { AuthService } from '../../core/services/auth.service';
@@ -127,6 +127,13 @@ export class Bicicletas implements OnInit {
       tipo: '',
       numeroSerie: '',
     });
+  }
+
+  campoError(control: AbstractControl, vacio: string): string | null {
+    if (!control.touched || !control.invalid) {
+      return null;
+    }
+    return vacio;
   }
 
   submit(): void {

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { AuthService } from '../../core/services/auth.service';
 import { AlertService } from '../../core/services/alert.service';
@@ -83,6 +83,24 @@ export class Perfil implements OnInit {
     });
   }
 
+  campoError(control: AbstractControl, vacio: string): string | null {
+    if (!control.touched || !control.invalid) {
+      return null;
+    }
+    if (control.errors?.['email']) {
+      return 'Este correo no es válido. Escribe otro correo.';
+    }
+    return vacio;
+  }
+
+  claveActualMensaje(): string | null {
+    const control = this.form.controls.claveActual;
+    if (!control.touched || !this.correoCambio || control.value.trim()) {
+      return null;
+    }
+    return 'Ingresa tu clave actual para confirmar el cambio de correo';
+  }
+
   submit(): void {
     this.error.set(null);
     this.ok.set(null);
@@ -101,8 +119,7 @@ export class Perfil implements OnInit {
     const correo = raw.correo.trim().toLowerCase();
     const correoCambio = correo !== this.correoOriginal().toLowerCase();
 
-    if (correoCambio && !raw.claveActual) {
-      this.error.set('Ingresa tu clave actual para confirmar el cambio de correo');
+    if (correoCambio && !raw.claveActual.trim()) {
       this.form.controls.claveActual.markAsTouched();
       return;
     }

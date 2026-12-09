@@ -46,6 +46,9 @@
             class="w-full rounded-xl border border-emerald-200 px-3 py-2"
             placeholder="Obligatorio para auditoría"
           />
+          @if (campoError(form.controls.motivo, 'Escribe por qué cambias el rol o el estado.'); as msg) {
+            <span class="block text-xs text-red-600">{{ msg }}</span>
+          }
         </label>
         <div class="flex gap-2">
           <button

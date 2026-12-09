@@ -79,6 +79,19 @@ export class Register {
     return passwordErrorMessage(control.errors);
   }
 
+  campoError(control: AbstractControl, vacio: string): string | null {
+    if (!control.touched || !control.invalid) {
+      return null;
+    }
+    if (control.hasError('required') || control.hasError('requiredTrue')) {
+      return vacio;
+    }
+    if (control.hasError('email')) {
+      return 'Este correo no es válido. Escribe otro correo.';
+    }
+    return vacio;
+  }
+
   correoConfirmError(): string | null {
     const confirm = this.form.controls.correoConfirmacion;
     if (!confirm.touched && !this.form.touched) {

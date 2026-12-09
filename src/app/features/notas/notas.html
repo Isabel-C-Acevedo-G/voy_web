@@ -39,6 +39,9 @@
               <option [value]="m.id">{{ m.label }}</option>
             }
           </select>
+          @if (campoError(createForm.controls.idMovimiento, 'Elige el movimiento.'); as msg) {
+            <span class="block text-xs text-red-600">{{ msg }}</span>
+          }
         </label>
         <label class="block space-y-1">
           <span class="text-sm font-medium text-emerald-800">Texto</span>
@@ -47,6 +50,9 @@
             rows="2"
             class="w-full rounded-xl border border-emerald-200 px-3 py-2"
           ></textarea>
+          @if (campoError(createForm.controls.texto, 'Escribe el texto de la nota.'); as msg) {
+            <span class="block text-xs text-red-600">{{ msg }}</span>
+          }
         </label>
         <button
           type="submit"

@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, forkJoin, of } from 'rxjs';
 
 import { Bicicleta } from '../../core/models/bicicleta.model';
@@ -154,6 +154,13 @@ export class Notas implements OnInit {
           this.error.set(this.errMsg(err, 'No se pudieron cargar las notas'));
         },
       });
+  }
+
+  campoError(control: AbstractControl, vacio: string): string | null {
+    if (!control.touched || !control.invalid) {
+      return null;
+    }
+    return vacio;
   }
 
   submitCreate(): void {

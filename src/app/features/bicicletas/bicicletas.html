@@ -31,14 +31,23 @@
       <label class="block space-y-1">
         <span class="text-sm font-medium text-emerald-800">Marca</span>
         <input formControlName="marca" class="w-full rounded-xl border border-emerald-200 px-3 py-2" />
+        @if (campoError(form.controls.marca, 'Escribe la marca.'); as msg) {
+          <span class="block text-xs text-red-600">{{ msg }}</span>
+        }
       </label>
       <label class="block space-y-1">
         <span class="text-sm font-medium text-emerald-800">Modelo</span>
         <input formControlName="modelo" class="w-full rounded-xl border border-emerald-200 px-3 py-2" />
+        @if (campoError(form.controls.modelo, 'Escribe el modelo.'); as msg) {
+          <span class="block text-xs text-red-600">{{ msg }}</span>
+        }
       </label>
       <label class="block space-y-1">
         <span class="text-sm font-medium text-emerald-800">Color</span>
         <input formControlName="color" class="w-full rounded-xl border border-emerald-200 px-3 py-2" />
+        @if (campoError(form.controls.color, 'Escribe el color.'); as msg) {
+          <span class="block text-xs text-red-600">{{ msg }}</span>
+        }
       </label>
       <label class="block space-y-1">
         <span class="text-sm font-medium text-emerald-800">Tipo</span>
@@ -55,6 +64,9 @@
           formControlName="numeroSerie"
           class="w-full rounded-xl border border-emerald-200 px-3 py-2 disabled:bg-emerald-50"
         />
+        @if (campoError(form.controls.numeroSerie, 'Escribe el número de serie.'); as msg) {
+          <span class="block text-xs text-red-600">{{ msg }}</span>
+        }
       </label>
 
       <div class="flex flex-wrap gap-2">

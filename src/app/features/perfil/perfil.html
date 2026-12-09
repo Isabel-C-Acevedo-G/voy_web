@@ -36,6 +36,9 @@
           autocomplete="name"
           class="w-full rounded-xl border border-emerald-200 px-3 py-2 text-emerald-950 outline-none focus:border-emerald-500"
         />
+        @if (campoError(form.controls.nombre, 'Escribe el nombre.'); as msg) {
+          <span class="block text-xs text-red-600">{{ msg }}</span>
+        }
       </label>
       <label class="block space-y-1">
         <span class="text-sm font-medium text-emerald-800">Teléfono</span>
@@ -56,6 +59,9 @@
           autocomplete="off"
           class="w-full rounded-xl border border-emerald-200 px-3 py-2 text-emerald-950 outline-none focus:border-emerald-500"
         />
+        @if (campoError(form.controls.correo, 'Escribe un correo.'); as msg) {
+          <span class="block text-xs text-red-600">{{ msg }}</span>
+        }
       </label>
       @if (correoCambio) {
         <label class="block space-y-1">
@@ -70,6 +76,9 @@
           <span class="text-xs text-emerald-600"
             >Confirma tu clave para guardar el nuevo correo.</span
           >
+          @if (claveActualMensaje(); as msg) {
+            <span class="block text-xs text-red-600">{{ msg }}</span>
+          }
         </label>
       }
       <div class="grid gap-3 sm:grid-cols-2">

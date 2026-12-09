@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { Espacio } from '../../core/models/espacio.model';
 import { AuthService } from '../../core/services/auth.service';
@@ -65,6 +65,13 @@ export class Espacios implements OnInit {
   startEdit(e: Espacio): void {
     this.editingId.set(e.idEspacio);
     this.form.patchValue({ codigo: e.codigo, activo: e.activo });
+  }
+
+  campoError(control: AbstractControl, vacio: string): string | null {
+    if (!control.touched || !control.invalid) {
+      return null;
+    }
+    return vacio;
   }
 
   submit(): void {
