@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { RegisterRequest, TokenResponse, VoyRol } from '../models/auth.model';
+import { RegisterRequest, RegisterResponse, TokenResponse, VoyRol } from '../models/auth.model';
 import { Usuario } from '../models/usuario.model';
 import { AlertService } from './alert.service';
 
@@ -29,10 +29,10 @@ export class AuthService {
   readonly flash = this.flashSignal.asReadonly();
   readonly isAuthenticated = computed(() => !!this.tokenSignal());
 
-  register(data: RegisterRequest): Observable<Usuario> {
+  register(data: RegisterRequest): Observable<RegisterResponse> {
     // Registro público: no enviar idRol (API asigna ciclista)
     const { idRol: _omit, ...payload } = data;
-    return this.http.post<Usuario>(`${this.baseUrl}/auth/register`, {
+    return this.http.post<RegisterResponse>(`${this.baseUrl}/auth/register`, {
       ...payload,
       aceptaTratamientoDatos: true,
     });

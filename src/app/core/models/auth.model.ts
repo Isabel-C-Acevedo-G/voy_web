@@ -1,5 +1,5 @@
 /** Espejo de app/schemas/auth_schema.py */
-import type { TipoDocumento } from './usuario.model';
+import type { TipoDocumento, Usuario } from './usuario.model';
 
 export type VoyRol = 'ciclista' | 'vigilante' | 'administrador';
 
@@ -25,4 +25,12 @@ export interface TokenResponse {
   token_type: 'bearer' | string;
   rol: VoyRol | string;
   expiraEn: string;
+}
+
+/** POST /auth/register: perfil del ciclista y, si el API lo trae, la sesión. */
+export interface RegisterResponse extends Usuario {
+  access_token?: string;
+  token_type?: string;
+  rol?: VoyRol | string;
+  expiraEn?: string;
 }

@@ -96,6 +96,13 @@ export class Register {
     return null;
   }
 
+  private enterApp(token: string, rol: string): void {
+    this.auth.refreshSession(token, rol);
+    this.auth.me().subscribe({ error: () => undefined });
+    this.alerts.success('Cuenta creada. Ya estás en VOY.');
+    void this.router.navigateByUrl(this.auth.homeForRole(rol));
+  }
+
   submit(): void {
     this.error.set(null);
     if (this.form.invalid) {
@@ -124,22 +131,23 @@ export class Register {
         aceptaTratamientoDatos: raw.aceptaTratamientoDatos,
       })
       .subscribe({
-        next: () => {
+        next: (res) => {
           this.loading.set(false);
-          this.form.reset({
-            nombre: '',
-            tipoDocumento: 'CC',
-            documento: '',
-            correo: '',
-            correoConfirmacion: '',
-            telefono: '',
-            clave: '',
-            aceptaTratamientoDatos: false,
+          const token = res.access_token;
+          const rol = res.rol || 'ciclista';
+          if (token) {
+            this.enterApp(token, rol);
+            return;
+          }
+          this.auth.login(correo, raw.clave).subscribe({
+            next: (session) => this.enterApp(session.access_token, session.rol),
+            error: () => {
+              this.auth.setFlash(
+                `Cuenta de ciclista creada para ${correo}. Inicia sesión con ese mismo correo.`,
+              );
+              void this.router.navigate(['/login'], { state: { fromRegister: true } });
+            },
           });
-          this.auth.setFlash(
-            `Cuenta de ciclista creada para ${correo}. Inicia sesión con ese mismo correo.`,
-          );
-          void this.router.navigate(['/login'], { state: { fromRegister: true } });
         },
         error: (err: unknown) => {
           this.loading.set(false);
