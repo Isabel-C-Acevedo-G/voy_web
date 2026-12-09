@@ -73,8 +73,13 @@ li.rounded-\[var\(--radius-card\)\] {
     animation: none;
   }
 
-  article,
-  li.rounded-\[var\(--radius-card\)\] {
-    transition: none;
-  }
+article,
+li.rounded-\[var\(--radius-card\)\] {
+  transition: none;
+}
+}
+
+a[href],
+button:not(:disabled) {
+  cursor: pointer;
 }

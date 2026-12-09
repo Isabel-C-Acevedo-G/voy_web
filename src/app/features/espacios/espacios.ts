@@ -10,10 +10,11 @@ import { EspacioService } from '../../core/services/espacio.service';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
 import { FormListPage } from '../../shared/form-list-page/form-list-page';
 import { ListPage } from '../../shared/list-page/list-page';
+import { Loading } from '../../shared/loading/loading';
 
 @Component({
   selector: 'app-espacios',
-  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage, ListPage],
+  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage, ListPage, Loading],
   templateUrl: './espacios.html',
   styleUrl: './espacios.css',
   host: { class: 'block h-full min-h-0' },

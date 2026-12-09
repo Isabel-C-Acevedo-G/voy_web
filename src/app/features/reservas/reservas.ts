@@ -12,10 +12,11 @@ import { ReservaService } from '../../core/services/reserva.service';
 import { minutosRestantesHasta, parseApiDateTime } from '../../core/utils/api-datetime';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
 import { FormListPage } from '../../shared/form-list-page/form-list-page';
+import { Loading } from '../../shared/loading/loading';
 
 @Component({
   selector: 'app-reservas',
-  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage],
+  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage, Loading],
   templateUrl: './reservas.html',
   styleUrl: './reservas.css',
   host: { class: 'block h-full min-h-0' },

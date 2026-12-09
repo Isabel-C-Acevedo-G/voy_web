@@ -15,10 +15,11 @@ import { IngresoService } from '../../core/services/ingreso.service';
 import { SalidaService } from '../../core/services/salida.service';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
 import { FormListPage } from '../../shared/form-list-page/form-list-page';
+import { Loading } from '../../shared/loading/loading';
 
 @Component({
   selector: 'app-salidas',
-  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage],
+  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage, Loading],
   templateUrl: './salidas.html',
   styleUrl: './salidas.css',
   host: { class: 'block h-full min-h-0' },

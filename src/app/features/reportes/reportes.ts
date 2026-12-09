@@ -26,6 +26,7 @@ export class Reportes {
   private readonly fb = inject(FormBuilder);
 
   readonly loading = signal(false);
+  readonly descargando = signal(false);
   readonly error = signal<string | null>(null);
   readonly data = signal<ReporteJson | null>(null);
   readonly csvPreview = signal<string | null>(null);
@@ -105,12 +106,14 @@ export class Reportes {
 
   descargarCsv(): void {
     this.error.set(null);
-    if (this.form.invalid) {
+    if (this.form.invalid || this.descargando()) {
       return;
     }
     const raw = this.form.getRawValue();
+    this.descargando.set(true);
     this.reportesApi.getCsv(raw.tipo, raw.fechaDesde, raw.fechaHasta).subscribe({
       next: (res) => {
+        this.descargando.set(false);
         const text = res.body ?? '';
         this.csvPreview.set(text);
         const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
@@ -121,7 +124,10 @@ export class Reportes {
         a.click();
         URL.revokeObjectURL(url);
       },
-      error: () => this.error.set('No se pudo descargar el CSV'),
+      error: () => {
+        this.descargando.set(false);
+        this.error.set('No se pudo descargar el CSV');
+      },
     });
   }
 

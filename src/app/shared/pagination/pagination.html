@@ -9,7 +9,7 @@
     <div class="flex items-center gap-2">
       <button
         type="button"
-        class="rounded-xl border border-emerald-200 px-3 py-1.5 font-medium hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40"
+        class="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 px-3 py-1.5 font-medium hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40"
         [disabled]="page() <= 1"
         (click)="prev()"
       >
@@ -20,7 +20,7 @@
       </span>
       <button
         type="button"
-        class="rounded-xl border border-emerald-200 px-3 py-1.5 font-medium hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40"
+        class="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 px-3 py-1.5 font-medium hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40"
         [disabled]="page() >= totalPages()"
         (click)="next()"
       >

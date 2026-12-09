@@ -6,10 +6,11 @@ import { AuthService } from '../../core/services/auth.service';
 import { AlertService } from '../../core/services/alert.service';
 import { UsuarioService } from '../../core/services/usuario.service';
 import { profileEmailErrorMessage } from '../../core/utils/email-errors';
+import { Loading } from '../../shared/loading/loading';
 
 @Component({
   selector: 'app-perfil',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Loading],
   templateUrl: './perfil.html',
   styleUrl: './perfil.css',
   host: { class: 'block h-full min-h-0 overflow-y-auto' },

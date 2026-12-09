@@ -53,14 +53,14 @@
         <div class="flex gap-2">
           <button
             type="submit"
-            class="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-60"
+            class="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-60"
             [disabled]="saving()"
           >
             {{ saving() ? 'Guardando…' : 'Aplicar' }}
           </button>
           <button
             type="button"
-            class="rounded-xl border border-emerald-200 px-4 py-2 text-sm text-emerald-800"
+            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 px-4 py-2 text-sm text-emerald-800"
             (click)="cancelGestion()"
           >
             Cancelar
@@ -72,7 +72,7 @@
 
   <div listBody>
     @if (loading()) {
-      <p class="text-emerald-700">Cargando…</p>
+      <app-loading label="Cargando usuarios…" />
     } @else if (items().length === 0) {
       <p class="rounded-xl border border-dashed border-emerald-200 bg-white p-6 text-emerald-700">
         Aún no hay usuarios.
@@ -110,7 +110,7 @@
               </span>
               <button
                 type="button"
-                class="rounded-xl border border-emerald-200 px-3 py-1.5 text-sm text-emerald-800 hover:bg-emerald-50"
+                class="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 px-3 py-1.5 text-sm text-emerald-800 hover:bg-emerald-50"
                 (click)="openGestion(u)"
               >
                 Gestionar

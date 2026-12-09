@@ -13,11 +13,12 @@ import { BicicletaService } from '../../core/services/bicicleta.service';
 import { IncidenteService } from '../../core/services/incidente.service';
 import { UsuarioService } from '../../core/services/usuario.service';
 import { FormListPage } from '../../shared/form-list-page/form-list-page';
+import { Loading } from '../../shared/loading/loading';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
 
 @Component({
   selector: 'app-incidentes',
-  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage],
+  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage, Loading],
   templateUrl: './incidentes.html',
   styleUrl: './incidentes.css',
   host: { class: 'block h-full min-h-0' },
