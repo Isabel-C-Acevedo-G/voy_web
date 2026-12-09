@@ -43,6 +43,7 @@ export class Home implements OnInit {
   readonly user = this.auth.user;
   readonly rol = this.auth.rol;
   readonly loading = signal(true);
+  readonly error = signal<string | null>(null);
 
   readonly kpis = signal<HomeKpis>({
     libres: 0,
@@ -159,25 +160,23 @@ export class Home implements OnInit {
 
     ensureUser.subscribe((user) => {
       const rol = this.auth.rol();
-      const espacios$ = this.espaciosApi.list({ activo: true }).pipe(catchError(() => of([])));
+      const espacios$ = this.espaciosApi.list({ activo: true });
 
       const ingresos$ =
         rol === 'administrador' || rol === 'vigilante'
-          ? this.ingresosApi.list({ estado: 'activo' }).pipe(catchError(() => of([])))
+          ? this.ingresosApi.list({ estado: 'activo' })
           : of([]);
 
       const reservas$ =
         rol === 'ciclista' && user
-          ? this.reservasApi
-              .list({ estado: 'activa', idUsuario: user.idUsuario })
-              .pipe(catchError(() => of([])))
+          ? this.reservasApi.list({ estado: 'activa', idUsuario: user.idUsuario })
           : rol === 'administrador'
-            ? this.reservasApi.list({ estado: 'activa' }).pipe(catchError(() => of([])))
+            ? this.reservasApi.list({ estado: 'activa' })
             : of([]);
 
       const incidentes$ =
         rol === 'administrador' || rol === 'vigilante'
-          ? this.incidentesApi.list({ estado: 'abierto' }).pipe(catchError(() => of([])))
+          ? this.incidentesApi.list({ estado: 'abierto' })
           : of([]);
 
       forkJoin({
@@ -187,6 +186,7 @@ export class Home implements OnInit {
         incidentes: incidentes$,
       }).subscribe({
         next: ({ espacios, ingresos, reservas, incidentes }) => {
+          this.error.set(null);
           this.kpis.set({
             libres: espacios.filter((e) => e.estado === 'libre').length,
             ocupados: espacios.filter((e) => e.estado === 'ocupado').length,
@@ -197,7 +197,10 @@ export class Home implements OnInit {
           });
           this.loading.set(false);
         },
-        error: () => this.loading.set(false),
+        error: () => {
+          this.loading.set(false);
+          this.error.set('No se pudieron cargar los indicadores. Recarga la página.');
+        },
       });
     });
   }

@@ -27,6 +27,8 @@
 
     @if (loading()) {
       <app-loading label="Cargando indicadores…" />
+    } @else if (error(); as err) {
+      <div class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{{ err }}</div>
     } @else {
       <section>
         <h2 class="mb-3 text-lg font-semibold text-emerald-950">Indicadores</h2>
@@ -83,7 +85,9 @@
           }
         </div>
       </section>
+    }
 
+    @if (!loading()) {
       <section>
         <h2 class="mb-3 text-lg font-semibold text-emerald-950">Empieza por aquí</h2>
         <ol class="grid gap-3 sm:grid-cols-2">
