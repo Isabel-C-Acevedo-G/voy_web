@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -13,6 +12,8 @@ import { BicicletaService } from '../../core/services/bicicleta.service';
 import { EspacioService } from '../../core/services/espacio.service';
 import { IngresoService } from '../../core/services/ingreso.service';
 import { SalidaService } from '../../core/services/salida.service';
+import { codigoEspacio } from '../../core/utils/espacio-codigo';
+import { FechaPipe } from '../../core/utils/fecha';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
 import { FormListPage } from '../../shared/form-list-page/form-list-page';
 import { Loading } from '../../shared/loading/loading';
@@ -20,7 +21,7 @@ import { Vacio } from '../../shared/vacio/vacio';
 
 @Component({
   selector: 'app-salidas',
-  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage, Loading, Vacio],
+  imports: [ReactiveFormsModule, FechaPipe, Pagination, FormListPage, Loading, Vacio],
   templateUrl: './salidas.html',
   styleUrl: './salidas.css',
   host: { class: 'block h-full min-h-0' },
@@ -69,9 +70,14 @@ export class Salidas implements OnInit {
   labelIngreso(i: Ingreso): string {
     const b = this.bicicletas().find((x) => x.idBicicleta === i.idBicicleta);
     const e = this.espacios().find((x) => x.idEspacio === i.idEspacio);
-    const bici = b ? `${b.marca} · ${b.numeroSerie}` : `bici #${i.idBicicleta}`;
-    const esp = e?.codigo ?? `espacio #${i.idEspacio}`;
-    return `#${i.idIngreso} · ${bici} · ${esp}`;
+    const bici = b ? `${b.marca} · ${b.numeroSerie}` : 'Bicicleta';
+    const esp = e ? codigoEspacio(e.codigo) : 'Espacio';
+    return `${bici} · ${esp}`;
+  }
+
+  ingresoFuera(i: Ingreso): boolean {
+    const espacio = this.espacios().find((x) => x.idEspacio === i.idEspacio);
+    return !!espacio && !espacio.activo;
   }
 
   labelIngresoId(id: number): string {
@@ -79,7 +85,16 @@ export class Salidas implements OnInit {
     if (i) {
       return this.labelIngreso(i);
     }
-    return `ingreso #${id}`;
+    return 'Ingreso';
+  }
+
+  espacioSalidaInactivo(s: Salida): boolean {
+    const ingreso = this.ingresoDe(s.idIngreso);
+    if (!ingreso) {
+      return false;
+    }
+    const espacio = this.espacios().find((x) => x.idEspacio === ingreso.idEspacio);
+    return !!espacio && !espacio.activo;
   }
 
   /** Marca, color y serie de la bicicleta del ingreso. Sin texto fijo. */

@@ -9,13 +9,13 @@
       <div class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ err }}</div>
     }
 
-    @if (selectedId(); as id) {
+    @if (selectedId() != null) {
       <form
-        class="space-y-3 rounded-[var(--radius-card)] border border-emerald-200 bg-white p-3 shadow-sm"
+        class="space-y-3 rounded-[var(--radius-card)] border border-emerald-800 bg-emerald-50 p-3 shadow-sm"
         [formGroup]="form"
         (ngSubmit)="submitGestion()"
       >
-        <h2 class="text-lg font-semibold text-emerald-900">Gestionar usuario #{{ id }}</h2>
+        <h2 class="text-lg font-semibold text-emerald-900">Editar {{ selectedNombre() }}</h2>
         <div class="grid gap-3 sm:grid-cols-2">
           <label class="block space-y-1">
             <span class="text-sm font-medium text-emerald-800">Estado</span>
@@ -53,7 +53,7 @@
         <div class="flex gap-2">
           <button
             type="submit"
-            class="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-60"
+            class="btn-primary inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
             [disabled]="saving()"
           >
             {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
@@ -79,15 +79,17 @@
       <ul class="space-y-3 pb-2">
         @for (u of pageItems(); track u.idUsuario) {
           <li
-            class="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-emerald-100 bg-white p-3 shadow-sm"
+            class="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border p-3 shadow-sm"
+            [class.border-emerald-800]="u.idUsuario === selectedId()"
+            [class.bg-emerald-50]="u.idUsuario === selectedId()"
+            [class.border-emerald-100]="u.idUsuario !== selectedId()"
+            [class.bg-white]="u.idUsuario !== selectedId()"
           >
             <div>
-              <p class="font-semibold text-emerald-950">
-                #{{ u.idUsuario }} · {{ u.nombre }}
-              </p>
+              <p class="font-semibold text-emerald-950">{{ u.nombre }}</p>
               <p class="text-sm text-emerald-700">{{ u.correo }} · {{ u.documento }}</p>
               <p class="mt-1 text-xs text-emerald-800">
-                Alta {{ u.creadoEn | date: 'short' }}
+                Alta {{ u.creadoEn | fecha }}
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -102,7 +104,7 @@
                 class="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 px-3 py-1.5 text-sm text-emerald-800 hover:bg-emerald-50"
                 (click)="openGestion(u)"
               >
-                Cambiar rol o estado
+                Editar
               </button>
             </div>
           </li>

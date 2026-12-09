@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -11,6 +10,7 @@ import { RolService } from '../../core/services/rol.service';
 import { UsuarioService } from '../../core/services/usuario.service';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
 import { EtiquetaPipe } from '../../core/utils/etiquetas';
+import { FechaPipe } from '../../core/utils/fecha';
 import { Estado } from '../../shared/estado/estado';
 import { ListPage } from '../../shared/list-page/list-page';
 import { Loading } from '../../shared/loading/loading';
@@ -18,7 +18,7 @@ import { Vacio } from '../../shared/vacio/vacio';
 
 @Component({
   selector: 'app-usuarios',
-  imports: [ReactiveFormsModule, DatePipe, Pagination, ListPage, Loading, EtiquetaPipe, Estado, Vacio],
+  imports: [ReactiveFormsModule, FechaPipe, Pagination, ListPage, Loading, EtiquetaPipe, Estado, Vacio],
   templateUrl: './usuarios.html',
   styleUrl: './usuarios.css',
   host: { class: 'block h-full min-h-0' },
@@ -39,6 +39,7 @@ export class Usuarios implements OnInit {
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
   readonly selectedId = signal<number | null>(null);
+  readonly selectedNombre = signal('');
 
   readonly form = this.fb.nonNullable.group({
     nuevoEstado: ['' as EstadoUsuario | ''],
@@ -55,7 +56,7 @@ export class Usuarios implements OnInit {
   }
 
   rolNombre(idRol: number): string {
-    return this.roles().find((r) => r.idRol === idRol)?.nombre ?? String(idRol);
+    return this.roles().find((r) => r.idRol === idRol)?.nombre ?? '';
   }
 
   reload(): void {
@@ -76,6 +77,7 @@ export class Usuarios implements OnInit {
 
   openGestion(u: Usuario): void {
     this.selectedId.set(u.idUsuario);
+    this.selectedNombre.set(u.nombre);
     this.form.reset({
       nuevoEstado: u.estado,
       nuevoRol: String(u.idRol),
@@ -85,6 +87,7 @@ export class Usuarios implements OnInit {
 
   cancelGestion(): void {
     this.selectedId.set(null);
+    this.selectedNombre.set('');
   }
 
   campoError(control: AbstractControl, vacio: string): string | null {
@@ -120,6 +123,7 @@ export class Usuarios implements OnInit {
           this.saving.set(false);
           this.alerts.success('Cambios del usuario guardados.');
           this.selectedId.set(null);
+          this.selectedNombre.set('');
           this.reload();
         },
         error: (err: HttpErrorResponse) => {

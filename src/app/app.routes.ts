@@ -56,7 +56,7 @@ export const routes: Routes = [
     path: 'bicicletas',
     title: 'Bicicletas · VOY',
     canActivate: [authGuard, roleGuard],
-    data: { roles: ['ciclista', 'administrador'] },
+    data: { roles: ['ciclista', 'administrador', 'vigilante'] },
     loadComponent: () => import('./features/bicicletas/bicicletas').then((m) => m.Bicicletas),
   },
   {

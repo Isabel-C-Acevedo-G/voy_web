@@ -1,11 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { catchError, forkJoin, of } from 'rxjs';
 
 import { Bicicleta, TipoBicicleta } from '../../core/models/bicicleta.model';
+import { Usuario } from '../../core/models/usuario.model';
 import { AlertService } from '../../core/services/alert.service';
 import { AuthService } from '../../core/services/auth.service';
 import { BicicletaService } from '../../core/services/bicicleta.service';
+import { RolService } from '../../core/services/rol.service';
+import { UsuarioService } from '../../core/services/usuario.service';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
 import { etiqueta } from '../../core/utils/etiquetas';
 import { FechaPipe } from '../../core/utils/fecha';
@@ -27,6 +31,8 @@ function textoPresente(control: AbstractControl): { required: true } | null {
 })
 export class Bicicletas implements OnInit {
   private readonly bicicletasApi = inject(BicicletaService);
+  private readonly rolesApi = inject(RolService);
+  private readonly usuariosApi = inject(UsuarioService);
   private readonly auth = inject(AuthService);
   private readonly alerts = inject(AlertService);
   private readonly fb = inject(FormBuilder);
@@ -41,11 +47,14 @@ export class Bicicletas implements OnInit {
   readonly editingMarca = signal('');
   readonly saving = signal(false);
   readonly isAdmin = computed(() => this.auth.rol() === 'administrador');
+  readonly isVigilante = computed(() => this.auth.rol() === 'vigilante');
+  readonly ciclistas = signal<Usuario[]>([]);
 
   readonly tipos: TipoBicicleta[] = ['urbana', 'montaña', 'ruta', 'eléctrica', 'otra'];
   readonly etiqueta = etiqueta;
 
   readonly form = this.fb.nonNullable.group({
+    idPropietario: [''],
     marca: ['', [Validators.required, Validators.maxLength(50)]],
     color: ['', [Validators.required, Validators.maxLength(50)]],
     tipo: ['' as TipoBicicleta | ''],
@@ -56,7 +65,26 @@ export class Bicicletas implements OnInit {
   ngOnInit(): void {
     this.form.controls.tipo.valueChanges.subscribe((tipo) => this.syncCual(tipo));
     this.syncCual(this.form.controls.tipo.value);
+    if (this.isVigilante()) {
+      this.form.controls.idPropietario.setValidators([Validators.required]);
+      this.form.controls.idPropietario.updateValueAndValidity();
+      this.cargarCiclistas();
+    }
     this.reload();
+  }
+
+  nombreDueno(id: number): string {
+    return this.ciclistas().find((u) => u.idUsuario === id)?.nombre ?? '';
+  }
+
+  private cargarCiclistas(): void {
+    forkJoin({
+      roles: this.rolesApi.list().pipe(catchError(() => of([]))),
+      usuarios: this.usuariosApi.list({ estado: 'activo' }).pipe(catchError(() => of([]))),
+    }).subscribe(({ roles, usuarios }) => {
+      const idRol = roles.find((rol) => rol.nombre.trim().toLowerCase() === 'ciclista')?.idRol;
+      this.ciclistas.set(idRol == null ? [] : usuarios.filter((u) => u.idRol === idRol));
+    });
   }
 
   reload(): void {
@@ -77,7 +105,7 @@ export class Bicicletas implements OnInit {
       });
     };
 
-    if (this.isAdmin()) {
+    if (this.isAdmin() || this.isVigilante()) {
       loadList();
       return;
     }
@@ -112,6 +140,7 @@ export class Bicicletas implements OnInit {
     this.editingId.set(null);
     this.editingMarca.set('');
     this.form.reset({
+      idPropietario: '',
       marca: '',
       color: '',
       tipo: '',
@@ -138,6 +167,7 @@ export class Bicicletas implements OnInit {
     this.editingMarca.set('');
     this.form.controls.numeroSerie.enable();
     this.form.reset({
+      idPropietario: '',
       marca: '',
       color: '',
       tipo: '',
@@ -181,9 +211,10 @@ export class Bicicletas implements OnInit {
 
     const editId = this.editingId();
     if (editId == null) {
+      const dueno = this.isVigilante() ? Number(raw.idPropietario) : user.idUsuario;
       this.bicicletasApi
         .create({
-          idPropietario: user.idUsuario,
+          idPropietario: dueno,
           marca: raw.marca,
           color: raw.color,
           tipo,

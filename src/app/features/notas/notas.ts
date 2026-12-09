@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -17,7 +16,9 @@ import { IngresoService } from '../../core/services/ingreso.service';
 import { NotaService } from '../../core/services/nota.service';
 import { SalidaService } from '../../core/services/salida.service';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
+import { codigoEspacio } from '../../core/utils/espacio-codigo';
 import { EtiquetaPipe } from '../../core/utils/etiquetas';
+import { FechaPipe } from '../../core/utils/fecha';
 import { FormListPage } from '../../shared/form-list-page/form-list-page';
 import { Loading } from '../../shared/loading/loading';
 import { Vacio } from '../../shared/vacio/vacio';
@@ -30,7 +31,7 @@ export interface MovimientoOption {
 
 @Component({
   selector: 'app-notas',
-  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage, Loading, EtiquetaPipe, Vacio],
+  imports: [ReactiveFormsModule, FechaPipe, Pagination, FormListPage, Loading, EtiquetaPipe, Vacio],
   templateUrl: './notas.html',
   styleUrl: './notas.css',
   host: { class: 'block h-full min-h-0' },
@@ -77,24 +78,31 @@ export class Notas implements OnInit {
     const esps = this.espacios();
     const labelBici = (id: number) => {
       const b = bicis.find((x) => x.idBicicleta === id);
-      return b ? `${b.marca} · ${b.numeroSerie}` : `bici #${id}`;
+      return b ? `${b.marca} · ${b.numeroSerie}` : 'Bicicleta';
     };
-    const labelEsp = (id: number) => esps.find((x) => x.idEspacio === id)?.codigo ?? `#${id}`;
+    const labelEsp = (id: number) => {
+      const espacio = esps.find((x) => x.idEspacio === id);
+      if (!espacio) {
+        return 'Espacio';
+      }
+      const codigo = codigoEspacio(espacio.codigo);
+      return espacio.activo ? codigo : `${codigo} · Fuera de servicio`;
+    };
 
     const fromIngresos: MovimientoOption[] = this.ingresos().map((i) => ({
       id: i.idIngreso,
       tipo: 'ingreso' as const,
-      label: `Ingreso #${i.idIngreso} · ${labelBici(i.idBicicleta)} · ${labelEsp(i.idEspacio)}`,
+      label: `Ingreso · ${labelBici(i.idBicicleta)} · ${labelEsp(i.idEspacio)}`,
     }));
     const fromSalidas: MovimientoOption[] = this.salidas().map((s) => {
       const ing = this.ingresos().find((i) => i.idIngreso === s.idIngreso);
       const extra = ing
         ? ` · ${labelBici(ing.idBicicleta)} · ${labelEsp(ing.idEspacio)}`
-        : ` · ingreso #${s.idIngreso}`;
+        : '';
       return {
         id: s.idSalida,
         tipo: 'salida' as const,
-        label: `Salida #${s.idSalida}${extra}`,
+        label: `Salida${extra}`,
       };
     });
     return [...fromIngresos, ...fromSalidas];

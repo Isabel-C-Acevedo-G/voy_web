@@ -17,7 +17,7 @@
       <div
         class="rounded-[var(--radius-card)] bg-gradient-to-br from-emerald-400 to-emerald-600 p-3 text-white shadow-sm"
       >
-        <p class="text-sm text-emerald-50">Ingreso #{{ ing.idIngreso }} registrado</p>
+        <p class="text-sm text-emerald-50">Ingreso registrado</p>
         <p class="mt-1 text-lg font-semibold">Espacio: {{ labelEspacioId(ing.idEspacio) }}</p>
         <p class="text-sm text-emerald-50">
           {{ labelBiciId(ing.idBicicleta) }} · {{ ing.estado | etiqueta }}
@@ -67,7 +67,7 @@
       </label>
       <button
         type="submit"
-        class="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-60"
+        class="btn-primary inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
         [disabled]="saving()"
       >
         {{ saving() ? 'Registrando…' : 'Registrar ingreso' }}
@@ -88,13 +88,15 @@
           >
             <div>
               <p class="font-semibold text-emerald-950">
-                Ingreso #{{ i.idIngreso }} · {{ labelBiciId(i.idBicicleta) }} →
-                {{ labelEspacioId(i.idEspacio) }}
+                {{ labelBiciId(i.idBicicleta) }} → {{ labelEspacioId(i.idEspacio) }}
               </p>
+              @if (espacioInactivo(i.idEspacio)) {
+                <p class="text-sm text-slate-600">Fuera de servicio</p>
+              }
               <p class="text-sm text-emerald-700">
-                {{ i.fechaIngreso | date: 'short' }}
+                {{ i.fechaIngreso | fecha }}
                 @if (i.idReserva) {
-                  · reserva #{{ i.idReserva }}
+                  · con reserva
                 }
               </p>
             </div>

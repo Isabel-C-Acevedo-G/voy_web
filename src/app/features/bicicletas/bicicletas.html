@@ -2,10 +2,12 @@
   <div pageTitle>
     <header>
       <h1 class="text-2xl font-semibold text-emerald-950">
-        {{ isAdmin() ? 'Bicicletas' : 'Mis bicicletas' }}
+        {{ isAdmin() || isVigilante() ? 'Bicicletas' : 'Mis bicicletas' }}
       </h1>
       <p class="text-emerald-700">
-        @if (isAdmin()) {
+        @if (isVigilante()) {
+          Registra la bicicleta de un ciclista.
+        } @else if (isAdmin()) {
           Todas las bicicletas del parqueadero.
         } @else {
           Registra y edita tus bicicletas.
@@ -27,6 +29,21 @@
       <h2 class="text-lg font-semibold text-emerald-900">
         {{ editingId() == null ? 'Registrar' : 'Editar ' + editingMarca() }}
       </h2>
+
+      @if (isVigilante()) {
+        <label class="block space-y-1">
+          <span class="text-sm font-medium text-emerald-800">Dueño<span aria-hidden="true"> *</span></span>
+          <select formControlName="idPropietario" class="w-full rounded-xl border border-emerald-200 px-3 py-2">
+            <option value="">Selecciona…</option>
+            @for (u of ciclistas(); track u.idUsuario) {
+              <option [value]="u.idUsuario">{{ u.nombre }}</option>
+            }
+          </select>
+          @if (campoError(form.controls.idPropietario, 'Elige el ciclista dueño.'); as msg) {
+            <span class="block text-xs text-red-600">{{ msg }}</span>
+          }
+        </label>
+      }
 
       <label class="block space-y-1">
         <span class="text-sm font-medium text-emerald-800">Marca<span aria-hidden="true"> *</span></span>
@@ -116,21 +133,25 @@
             </div>
             <p class="mt-3 text-sm text-emerald-800">
               Serie: <code class="font-medium">{{ b.numeroSerie }}</code>
-              @if (isAdmin()) {
-                · Propietario
+              @if (isVigilante()) {
+                @if (nombreDueno(b.idPropietario); as dueno) {
+                  · Dueño {{ dueno }}
+                }
               }
             </p>
             <p class="mt-1 text-xs text-emerald-800">
               Registro {{ b.creadoEn | fecha }}
             </p>
             <div class="mt-4 flex flex-wrap gap-2">
-              <button
-                type="button"
-                class="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 px-3 py-1.5 text-sm font-medium text-emerald-800 hover:bg-emerald-50"
-                (click)="startEdit(b)"
-              >
-                Editar
-              </button>
+              @if (!isVigilante()) {
+                <button
+                  type="button"
+                  class="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 px-3 py-1.5 text-sm font-medium text-emerald-800 hover:bg-emerald-50"
+                  (click)="startEdit(b)"
+                >
+                  Editar
+                </button>
+              }
               @if (isAdmin()) {
                 <button
                   type="button"

@@ -58,7 +58,7 @@
         </label>
         <button
           type="submit"
-          class="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-60"
+          class="btn-primary inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
           [disabled]="saving()"
         >
           {{ saving() ? 'Guardando…' : 'Crear nota' }}
@@ -97,7 +97,7 @@
       </label>
       <button
         type="submit"
-        class="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600"
+        class="btn-primary inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold"
       >
         Filtrar
       </button>
@@ -119,9 +119,9 @@
               <span
                 class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800"
               >
-                {{ n.tipoMovimiento | etiqueta }} #{{ n.idMovimiento }}
+                {{ n.tipoMovimiento | etiqueta }}
               </span>
-              <span class="text-xs text-emerald-800">{{ n.fecha | date: 'short' }}</span>
+              <span class="text-xs text-emerald-800">{{ n.fecha | fecha }}</span>
             </div>
             <p class="mt-2 text-emerald-900">{{ n.texto }}</p>
           </li>

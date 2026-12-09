@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -13,7 +12,9 @@ import { BicicletaService } from '../../core/services/bicicleta.service';
 import { EspacioService } from '../../core/services/espacio.service';
 import { IngresoService } from '../../core/services/ingreso.service';
 import { ReservaService } from '../../core/services/reserva.service';
+import { codigoEspacio } from '../../core/utils/espacio-codigo';
 import { EtiquetaPipe } from '../../core/utils/etiquetas';
+import { FechaPipe, formatoFecha } from '../../core/utils/fecha';
 import { Estado } from '../../shared/estado/estado';
 import { FormListPage } from '../../shared/form-list-page/form-list-page';
 import { Loading } from '../../shared/loading/loading';
@@ -22,7 +23,7 @@ import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/paginatio
 
 @Component({
   selector: 'app-ingresos',
-  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage, Loading, EtiquetaPipe, Estado, Vacio],
+  imports: [ReactiveFormsModule, FechaPipe, Pagination, FormListPage, Loading, EtiquetaPipe, Estado, Vacio],
   templateUrl: './ingresos.html',
   styleUrl: './ingresos.css',
   host: { class: 'block h-full min-h-0' },
@@ -80,28 +81,26 @@ export class Ingresos implements OnInit {
 
   labelReserva(r: Reserva): string {
     const esp = this.espacios().find((e) => e.idEspacio === r.idEspacio);
-    const codigo = esp?.codigo ?? `espacio #${r.idEspacio}`;
-    const when = new Intl.DateTimeFormat('es-CO', {
-      timeZone: 'America/Bogota',
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    }).format(new Date(r.fechaReserva));
-    return `Reserva #${r.idReserva} · ${codigo} · ${when} America/Medellin`;
+    const codigo = esp ? codigoEspacio(esp.codigo) : 'Espacio';
+    const fuera = esp && !esp.activo ? ' · Fuera de servicio' : '';
+    return `${codigo}${fuera} · ${formatoFecha(r.fechaReserva)}`;
   }
 
   labelEspacioId(id: number): string {
-    return this.espacios().find((e) => e.idEspacio === id)?.codigo ?? `#${id}`;
+    const esp = this.espacios().find((e) => e.idEspacio === id);
+    return esp ? codigoEspacio(esp.codigo) : 'Espacio';
+  }
+
+  espacioInactivo(id: number): boolean {
+    const esp = this.espacios().find((e) => e.idEspacio === id);
+    return !!esp && !esp.activo;
   }
 
   labelBiciId(id: number): string {
     const b =
       this.bicicletasAll().find((x) => x.idBicicleta === id) ??
       this.bicicletas().find((x) => x.idBicicleta === id);
-    return b ? this.labelBici(b) : `bici #${id}`;
+    return b ? this.labelBici(b) : 'Bicicleta';
   }
 
   reload(): void {

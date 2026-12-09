@@ -34,7 +34,7 @@ export class Sidebar {
       path: '/bicicletas',
       label: 'Bicicletas',
       icon: 'bike',
-      roles: ['ciclista', 'administrador'],
+      roles: ['ciclista', 'administrador', 'vigilante'],
     },
     { path: '/reservas', label: 'Reservas', icon: 'calendar', roles: ['ciclista', 'administrador', 'vigilante'] },
     { path: '/perfil', label: 'Mi perfil', icon: 'user' },
