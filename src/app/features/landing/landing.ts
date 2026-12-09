@@ -1,8 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { APP_VERSION } from '../../core/app-version';
-
 @Component({
   selector: 'app-landing',
   imports: [RouterLink],
@@ -10,7 +8,6 @@ import { APP_VERSION } from '../../core/app-version';
   host: { class: 'block w-full' },
 })
 export class Landing {
-  readonly version = APP_VERSION;
   readonly menuOpen = signal(false);
 
   closeMenu(): void {
