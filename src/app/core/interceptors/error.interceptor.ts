@@ -1,6 +1,5 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
@@ -28,7 +27,6 @@ function isAuthPublic(url: string): boolean {
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const alerts = inject(AlertService);
-  const router = inject(Router);
 
   return next(req).pipe(
     catchError((err: unknown) => {
@@ -47,10 +45,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         if (message.toLowerCase().includes('inactivo')) {
           auth.logout('Usuario inactivo');
         } else if (!isAuthPublic(req.url)) {
+          // La pantalla Sin permiso la decide el roleGuard. Un 403 de un
+          // listado auxiliar (p. ej. usuarios al abrir Incidentes) no saca al vigilante.
           const text = message || 'No tienes permiso para esta operación';
-          auth.setFlash(text);
           alerts.warning(text);
-          void router.navigate(['/forbidden']);
         }
         return throwError(() => err);
       }

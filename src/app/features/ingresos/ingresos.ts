@@ -77,7 +77,16 @@ export class Ingresos implements OnInit {
   labelReserva(r: Reserva): string {
     const esp = this.espacios().find((e) => e.idEspacio === r.idEspacio);
     const codigo = esp?.codigo ?? `espacio #${r.idEspacio}`;
-    return `Reserva #${r.idReserva} · ${codigo}`;
+    const when = new Intl.DateTimeFormat('es-CO', {
+      timeZone: 'America/Bogota',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(new Date(r.fechaReserva));
+    return `Reserva #${r.idReserva} · ${codigo} · ${when} America/Medellin`;
   }
 
   labelEspacioId(id: number): string {

@@ -50,9 +50,10 @@
         >
           <option value="">Sin reserva</option>
           @for (r of reservas(); track r.idReserva) {
-            <option [value]="r.idReserva">{{ labelReserva(r) }}</option>
+            <option [value]="'' + r.idReserva">{{ labelReserva(r) }}</option>
           }
         </select>
+        <span class="text-xs text-emerald-600">Elige Sin reserva o una reserva activa.</span>
       </label>
       <label class="block space-y-1">
         <span class="text-sm font-medium text-emerald-800">Observaciones</span>
