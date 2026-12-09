@@ -10,12 +10,15 @@ import { AuthService } from '../../core/services/auth.service';
 import { RolService } from '../../core/services/rol.service';
 import { UsuarioService } from '../../core/services/usuario.service';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
+import { EtiquetaPipe } from '../../core/utils/etiquetas';
+import { Estado } from '../../shared/estado/estado';
 import { ListPage } from '../../shared/list-page/list-page';
 import { Loading } from '../../shared/loading/loading';
+import { Vacio } from '../../shared/vacio/vacio';
 
 @Component({
   selector: 'app-usuarios',
-  imports: [ReactiveFormsModule, DatePipe, Pagination, ListPage, Loading],
+  imports: [ReactiveFormsModule, DatePipe, Pagination, ListPage, Loading, EtiquetaPipe, Estado, Vacio],
   templateUrl: './usuarios.html',
   styleUrl: './usuarios.css',
   host: { class: 'block h-full min-h-0' },

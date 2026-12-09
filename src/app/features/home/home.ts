@@ -8,6 +8,7 @@ import { EspacioService } from '../../core/services/espacio.service';
 import { IncidenteService } from '../../core/services/incidente.service';
 import { IngresoService } from '../../core/services/ingreso.service';
 import { ReservaService } from '../../core/services/reserva.service';
+import { EtiquetaPipe } from '../../core/utils/etiquetas';
 import { Loading } from '../../shared/loading/loading';
 
 interface HomeKpis {
@@ -28,7 +29,7 @@ interface OnboardingStep {
 
 @Component({
   selector: 'app-home',
-  imports: [Loading, RouterLink],
+  imports: [Loading, RouterLink, EtiquetaPipe],
   templateUrl: './home.html',
   styleUrl: './home.css',
   host: { class: 'block' },

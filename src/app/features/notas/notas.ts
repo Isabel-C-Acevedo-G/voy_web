@@ -17,8 +17,10 @@ import { IngresoService } from '../../core/services/ingreso.service';
 import { NotaService } from '../../core/services/nota.service';
 import { SalidaService } from '../../core/services/salida.service';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
+import { EtiquetaPipe } from '../../core/utils/etiquetas';
 import { FormListPage } from '../../shared/form-list-page/form-list-page';
 import { Loading } from '../../shared/loading/loading';
+import { Vacio } from '../../shared/vacio/vacio';
 
 export interface MovimientoOption {
   id: number;
@@ -28,7 +30,7 @@ export interface MovimientoOption {
 
 @Component({
   selector: 'app-notas',
-  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage, Loading],
+  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage, Loading, EtiquetaPipe, Vacio],
   templateUrl: './notas.html',
   styleUrl: './notas.css',
   host: { class: 'block h-full min-h-0' },

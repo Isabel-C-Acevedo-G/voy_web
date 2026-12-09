@@ -7,9 +7,12 @@ import { AlertService } from '../../core/services/alert.service';
 import { AuthService } from '../../core/services/auth.service';
 import { BicicletaService } from '../../core/services/bicicleta.service';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
+import { etiqueta } from '../../core/utils/etiquetas';
 import { FechaPipe } from '../../core/utils/fecha';
+import { Estado } from '../../shared/estado/estado';
 import { FormListPage } from '../../shared/form-list-page/form-list-page';
 import { Loading } from '../../shared/loading/loading';
+import { Vacio } from '../../shared/vacio/vacio';
 
 function textoPresente(control: AbstractControl): { required: true } | null {
   return String(control.value ?? '').trim() ? null : { required: true };
@@ -17,7 +20,7 @@ function textoPresente(control: AbstractControl): { required: true } | null {
 
 @Component({
   selector: 'app-bicicletas',
-  imports: [ReactiveFormsModule, FechaPipe, Pagination, FormListPage, Loading],
+  imports: [ReactiveFormsModule, FechaPipe, Pagination, FormListPage, Loading, Estado, Vacio],
   templateUrl: './bicicletas.html',
   styleUrl: './bicicletas.css',
   host: { class: 'block' },
@@ -40,6 +43,7 @@ export class Bicicletas implements OnInit {
   readonly isAdmin = computed(() => this.auth.rol() === 'administrador');
 
   readonly tipos: TipoBicicleta[] = ['urbana', 'montaña', 'ruta', 'eléctrica', 'otra'];
+  readonly etiqueta = etiqueta;
 
   readonly form = this.fb.nonNullable.group({
     marca: ['', [Validators.required, Validators.maxLength(50)]],
@@ -144,9 +148,10 @@ export class Bicicletas implements OnInit {
 
   etiquetaTipo(b: Bicicleta): string {
     if (b.tipo === 'otra') {
-      return b.tipoOtro?.trim() || 'Otra';
+      const cual = b.tipoOtro?.trim();
+      return cual ? etiqueta(cual) : 'Otra';
     }
-    return b.tipo || 'Sin tipo';
+    return b.tipo ? etiqueta(b.tipo) : 'Sin tipo';
   }
 
   campoError(control: AbstractControl, vacio: string): string | null {

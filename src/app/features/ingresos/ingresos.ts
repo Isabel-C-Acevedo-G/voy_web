@@ -13,13 +13,16 @@ import { BicicletaService } from '../../core/services/bicicleta.service';
 import { EspacioService } from '../../core/services/espacio.service';
 import { IngresoService } from '../../core/services/ingreso.service';
 import { ReservaService } from '../../core/services/reserva.service';
+import { EtiquetaPipe } from '../../core/utils/etiquetas';
+import { Estado } from '../../shared/estado/estado';
 import { FormListPage } from '../../shared/form-list-page/form-list-page';
 import { Loading } from '../../shared/loading/loading';
+import { Vacio } from '../../shared/vacio/vacio';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
 
 @Component({
   selector: 'app-ingresos',
-  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage, Loading],
+  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage, Loading, EtiquetaPipe, Estado, Vacio],
   templateUrl: './ingresos.html',
   styleUrl: './ingresos.css',
   host: { class: 'block h-full min-h-0' },

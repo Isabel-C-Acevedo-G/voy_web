@@ -8,6 +8,8 @@ import { AuthService } from '../../core/services/auth.service';
 import { EspacioService } from '../../core/services/espacio.service';
 import { codigoEspacio } from '../../core/utils/espacio-codigo';
 import { FechaPipe } from '../../core/utils/fecha';
+import { Estado } from '../../shared/estado/estado';
+import { Vacio } from '../../shared/vacio/vacio';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
 import { FormListPage } from '../../shared/form-list-page/form-list-page';
 import { ListPage } from '../../shared/list-page/list-page';
@@ -15,7 +17,7 @@ import { Loading } from '../../shared/loading/loading';
 
 @Component({
   selector: 'app-espacios',
-  imports: [ReactiveFormsModule, FechaPipe, Pagination, FormListPage, ListPage, Loading],
+  imports: [ReactiveFormsModule, FechaPipe, Pagination, FormListPage, ListPage, Loading, Estado, Vacio],
   templateUrl: './espacios.html',
   styleUrl: './espacios.css',
   host: { class: 'block' },

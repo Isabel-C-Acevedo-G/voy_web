@@ -20,7 +20,7 @@
         <p class="text-sm text-emerald-50">Ingreso #{{ ing.idIngreso }} registrado</p>
         <p class="mt-1 text-lg font-semibold">Espacio: {{ labelEspacioId(ing.idEspacio) }}</p>
         <p class="text-sm text-emerald-50">
-          {{ labelBiciId(ing.idBicicleta) }} · {{ ing.estado }}
+          {{ labelBiciId(ing.idBicicleta) }} · {{ ing.estado | etiqueta }}
         </p>
       </div>
     }
@@ -56,7 +56,7 @@
             <option [value]="'' + r.idReserva">{{ labelReserva(r) }}</option>
           }
         </select>
-        <span class="text-xs text-emerald-600">Elige Sin reserva o una reserva activa.</span>
+        <span class="text-xs text-emerald-800">Elige Sin reserva o una reserva activa.</span>
       </label>
       <label class="block space-y-1">
         <span class="text-sm font-medium text-emerald-800">Observaciones</span>
@@ -79,9 +79,7 @@
     @if (loading()) {
       <app-loading label="Cargando ingresos…" />
     } @else if (items().length === 0) {
-      <p class="rounded-[var(--radius-card)] border border-dashed border-emerald-200 bg-white p-3 text-emerald-700">
-        Aún no hay ingresos. Registra el primero en el formulario.
-      </p>
+      <app-vacio>Aún no hay ingresos. Registra el primero en el formulario.</app-vacio>
     } @else {
       <ul class="space-y-3 pb-2">
         @for (i of pageItems(); track i.idIngreso) {
@@ -100,16 +98,7 @@
                 }
               </p>
             </div>
-            <span
-              class="rounded-full px-2.5 py-0.5 text-xs font-medium"
-              [class]="
-                i.estado === 'activo'
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-slate-100 text-slate-600'
-              "
-            >
-              {{ i.estado }}
-            </span>
+            <app-estado [valor]="i.estado" />
           </li>
         }
       </ul>

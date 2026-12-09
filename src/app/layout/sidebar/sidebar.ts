@@ -4,6 +4,7 @@ import { filter } from 'rxjs';
 
 import { VoyRol } from '../../core/models/auth.model';
 import { AuthService } from '../../core/services/auth.service';
+import { EtiquetaPipe } from '../../core/utils/etiquetas';
 import { NavIcon, NavIconName } from '../../shared/nav-icon/nav-icon';
 
 interface NavLink {
@@ -15,7 +16,7 @@ interface NavLink {
 
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterLink, RouterLinkActive, NavIcon],
+  imports: [RouterLink, RouterLinkActive, NavIcon, EtiquetaPipe],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
 })

@@ -63,9 +63,7 @@
         {{ saving() ? 'Registrando…' : 'Registrar salida' }}
       </button>
       @if (!loading() && activos().length === 0) {
-        <p class="text-sm text-amber-700">
-          No hay ingresos activos. Registra un ingreso para poder registrar la salida.
-        </p>
+        <app-vacio>No hay ingresos activos. Registra un ingreso para poder registrar la salida.</app-vacio>
       }
     </form>
   </div>
@@ -74,9 +72,7 @@
     @if (loading()) {
       <app-loading label="Cargando salidas…" />
     } @else if (items().length === 0) {
-      <p class="rounded-[var(--radius-card)] border border-dashed border-emerald-200 bg-white p-3 text-emerald-700">
-        Aún no hay salidas. Registra una cuando haya un ingreso activo.
-      </p>
+      <app-vacio>Aún no hay salidas. Registra una cuando haya un ingreso activo.</app-vacio>
     } @else {
       <ul class="space-y-3 pb-2">
         @for (s of pageItems(); track s.idSalida) {

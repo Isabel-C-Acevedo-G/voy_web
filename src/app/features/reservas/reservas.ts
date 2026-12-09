@@ -11,13 +11,15 @@ import { ReservaService } from '../../core/services/reserva.service';
 import { minutosRestantesHasta } from '../../core/utils/api-datetime';
 import { codigoEspacio } from '../../core/utils/espacio-codigo';
 import { FechaPipe } from '../../core/utils/fecha';
+import { Estado } from '../../shared/estado/estado';
+import { Vacio } from '../../shared/vacio/vacio';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
 import { FormListPage } from '../../shared/form-list-page/form-list-page';
 import { Loading } from '../../shared/loading/loading';
 
 @Component({
   selector: 'app-reservas',
-  imports: [ReactiveFormsModule, FechaPipe, Pagination, FormListPage, Loading],
+  imports: [ReactiveFormsModule, FechaPipe, Pagination, FormListPage, Loading, Estado, Vacio],
   templateUrl: './reservas.html',
   styleUrl: './reservas.css',
   host: { class: 'block' },

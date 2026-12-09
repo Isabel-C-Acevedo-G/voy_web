@@ -10,7 +10,7 @@
     <p class="text-emerald-700">
       Parqueaderos de bicicletas ·
       @if (rol(); as r) {
-        <span class="font-medium text-emerald-800">{{ r }}</span>
+        <span class="font-medium text-emerald-800">{{ r | etiqueta }}</span>
       }
     </p>
   </header>
@@ -78,7 +78,7 @@
               class="rounded-[var(--radius-card)] border border-emerald-100 bg-white p-3 shadow-sm"
             >
               <p class="text-sm text-emerald-600">Incidentes abiertos</p>
-              <p class="mt-1 text-3xl font-extrabold text-amber-800">
+              <p class="mt-1 text-3xl font-extrabold text-emerald-950">
                 {{ kpis().incidentesAbiertos }}
               </p>
             </article>

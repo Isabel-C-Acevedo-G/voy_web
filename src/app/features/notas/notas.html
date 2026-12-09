@@ -108,9 +108,7 @@
     @if (loading()) {
       <app-loading label="Cargando notas…" />
     } @else if (items().length === 0) {
-      <p class="rounded-[var(--radius-card)] border border-dashed border-emerald-200 bg-white p-3 text-emerald-700">
-        Aún no hay notas.
-      </p>
+      <app-vacio>Aún no hay notas.</app-vacio>
     } @else {
       <ul class="space-y-3 pb-2">
         @for (n of pageItems(); track n.idNota) {
@@ -121,9 +119,9 @@
               <span
                 class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800"
               >
-                {{ n.tipoMovimiento }} #{{ n.idMovimiento }}
+                {{ n.tipoMovimiento | etiqueta }} #{{ n.idMovimiento }}
               </span>
-              <span class="text-xs text-emerald-600">{{ n.fecha | date: 'short' }}</span>
+              <span class="text-xs text-emerald-800">{{ n.fecha | date: 'short' }}</span>
             </div>
             <p class="mt-2 text-emerald-900">{{ n.texto }}</p>
           </li>

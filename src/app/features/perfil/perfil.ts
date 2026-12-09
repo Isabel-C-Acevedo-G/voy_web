@@ -26,7 +26,6 @@ export class Perfil implements OnInit {
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
   readonly ok = signal<string | null>(null);
-  readonly rol = this.auth.rol;
   readonly correoOriginal = signal('');
 
   readonly form = this.fb.nonNullable.group({
