@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,17 +8,19 @@ import { AlertService } from '../../core/services/alert.service';
 import { AuthService } from '../../core/services/auth.service';
 import { EspacioService } from '../../core/services/espacio.service';
 import { ReservaService } from '../../core/services/reserva.service';
-import { minutosRestantesHasta, parseApiDateTime } from '../../core/utils/api-datetime';
+import { minutosRestantesHasta } from '../../core/utils/api-datetime';
+import { codigoEspacio } from '../../core/utils/espacio-codigo';
+import { FechaPipe } from '../../core/utils/fecha';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
 import { FormListPage } from '../../shared/form-list-page/form-list-page';
 import { Loading } from '../../shared/loading/loading';
 
 @Component({
   selector: 'app-reservas',
-  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage, Loading],
+  imports: [ReactiveFormsModule, FechaPipe, Pagination, FormListPage, Loading],
   templateUrl: './reservas.html',
   styleUrl: './reservas.css',
-  host: { class: 'block h-full min-h-0' },
+  host: { class: 'block' },
 })
 export class Reservas implements OnInit {
   private readonly reservasApi = inject(ReservaService);
@@ -41,6 +42,7 @@ export class Reservas implements OnInit {
   readonly now = signal(Date.now());
 
   readonly isAdmin = computed(() => this.auth.rol() === 'administrador');
+  readonly codigoDe = codigoEspacio;
 
   readonly form = this.fb.nonNullable.group({
     idEspacio: ['', Validators.required],
@@ -57,7 +59,8 @@ export class Reservas implements OnInit {
   }
 
   labelEspacio(id: number): string {
-    return this.espacios().find((e) => e.idEspacio === id)?.codigo ?? `#${id}`;
+    const codigo = this.espacios().find((e) => e.idEspacio === id)?.codigo;
+    return codigo ? codigoEspacio(codigo) : 'Espacio';
   }
 
   reload(): void {
@@ -110,11 +113,6 @@ export class Reservas implements OnInit {
         this.error.set('No se pudo cargar el usuario');
       },
     });
-  }
-
-  /** Normaliza ISO naive del API como UTC (para DatePipe y “Quedan”). */
-  asDate(iso: string): Date {
-    return parseApiDateTime(iso);
   }
 
   minutosRestantes(expiraIso: string): number {

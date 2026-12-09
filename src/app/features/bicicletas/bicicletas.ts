@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -8,6 +7,7 @@ import { AlertService } from '../../core/services/alert.service';
 import { AuthService } from '../../core/services/auth.service';
 import { BicicletaService } from '../../core/services/bicicleta.service';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
+import { FechaPipe } from '../../core/utils/fecha';
 import { FormListPage } from '../../shared/form-list-page/form-list-page';
 import { Loading } from '../../shared/loading/loading';
 
@@ -17,10 +17,10 @@ function textoPresente(control: AbstractControl): { required: true } | null {
 
 @Component({
   selector: 'app-bicicletas',
-  imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage, Loading],
+  imports: [ReactiveFormsModule, FechaPipe, Pagination, FormListPage, Loading],
   templateUrl: './bicicletas.html',
   styleUrl: './bicicletas.css',
-  host: { class: 'block h-full min-h-0' },
+  host: { class: 'block' },
 })
 export class Bicicletas implements OnInit {
   private readonly bicicletasApi = inject(BicicletaService);

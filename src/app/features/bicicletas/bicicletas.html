@@ -29,14 +29,14 @@
       </h2>
 
       <label class="block space-y-1">
-        <span class="text-sm font-medium text-emerald-800">Marca</span>
+        <span class="text-sm font-medium text-emerald-800">Marca<span aria-hidden="true"> *</span></span>
         <input formControlName="marca" class="w-full rounded-xl border border-emerald-200 px-3 py-2" />
         @if (campoError(form.controls.marca, 'Escribe la marca.'); as msg) {
           <span class="block text-xs text-red-600">{{ msg }}</span>
         }
       </label>
       <label class="block space-y-1">
-        <span class="text-sm font-medium text-emerald-800">Color</span>
+        <span class="text-sm font-medium text-emerald-800">Color<span aria-hidden="true"> *</span></span>
         <input formControlName="color" class="w-full rounded-xl border border-emerald-200 px-3 py-2" />
         @if (campoError(form.controls.color, 'Escribe el color.'); as msg) {
           <span class="block text-xs text-red-600">{{ msg }}</span>
@@ -53,7 +53,7 @@
       </label>
       @if (form.controls.tipo.value === 'otra') {
         <label class="block space-y-1">
-          <span class="text-sm font-medium text-emerald-800">¿Cuál?</span>
+          <span class="text-sm font-medium text-emerald-800">¿Cuál?<span aria-hidden="true"> *</span></span>
           <input formControlName="tipoCual" class="w-full rounded-xl border border-emerald-200 px-3 py-2" />
           @if (campoError(form.controls.tipoCual, 'Escribe cuál es.'); as msg) {
             <span class="block text-xs text-red-600">{{ msg }}</span>
@@ -61,7 +61,7 @@
         </label>
       }
       <label class="block space-y-1">
-        <span class="text-sm font-medium text-emerald-800">Número de serie</span>
+        <span class="text-sm font-medium text-emerald-800">Número de serie<span aria-hidden="true"> *</span></span>
         <input
           formControlName="numeroSerie"
           class="w-full rounded-xl border border-emerald-200 px-3 py-2 disabled:bg-emerald-50"
@@ -132,7 +132,7 @@
               }
             </p>
             <p class="mt-1 text-xs text-emerald-800">
-              Registro {{ b.creadoEn | date: 'short' }}
+              Registro {{ b.creadoEn | fecha }}
             </p>
             <div class="mt-4 flex flex-wrap gap-2">
               <button

@@ -1,5 +1,5 @@
-<section class="flex h-full min-h-0 flex-col">
-  <header class="shrink-0 space-y-1 pb-3">
+<section class="space-y-6">
+  <header class="space-y-1">
     <h1 class="text-2xl font-semibold text-emerald-950">
       @if (user(); as u) {
         Hola, {{ firstName(u) }}
@@ -15,7 +15,7 @@
     </p>
   </header>
 
-  <div class="min-h-0 flex-1 space-y-6 overflow-y-scroll overscroll-contain pb-4 pr-1">
+  <div class="space-y-6">
     <article
       class="rounded-[var(--radius-card)] bg-gradient-to-br from-emerald-400 to-emerald-600 p-3 text-white shadow-sm"
     >
@@ -102,7 +102,7 @@
               <p class="mt-1 flex-1 text-sm text-emerald-700">{{ step.detail }}</p>
               <a
                 [routerLink]="step.path"
-                class="mt-4 inline-flex min-h-11 w-fit items-center justify-center rounded-xl bg-emerald-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-emerald-600"
+                class="btn-primary mt-4 inline-flex min-h-11 w-fit items-center justify-center rounded-xl px-3 py-1.5 text-sm font-semibold"
               >
                 {{ step.cta }}
               </a>

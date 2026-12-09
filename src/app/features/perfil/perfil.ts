@@ -6,6 +6,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { AlertService } from '../../core/services/alert.service';
 import { UsuarioService } from '../../core/services/usuario.service';
 import { profileEmailErrorMessage } from '../../core/utils/email-errors';
+import { TELEFONO_ERROR, dejarSoloDigitos, telefonoValidator } from '../../core/utils/telefono';
 import { Loading } from '../../shared/loading/loading';
 
 @Component({
@@ -13,7 +14,7 @@ import { Loading } from '../../shared/loading/loading';
   imports: [ReactiveFormsModule, Loading],
   templateUrl: './perfil.html',
   styleUrl: './perfil.css',
-  host: { class: 'block h-full min-h-0 overflow-y-scroll' },
+  host: { class: 'block' },
 })
 export class Perfil implements OnInit {
   private readonly auth = inject(AuthService);
@@ -30,7 +31,7 @@ export class Perfil implements OnInit {
 
   readonly form = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.maxLength(100)]],
-    telefono: [''],
+    telefono: ['', [telefonoValidator()]],
     correo: ['', [Validators.required, Validators.email]],
     claveActual: [''],
     documento: [{ value: '', disabled: true }],
@@ -60,7 +61,7 @@ export class Perfil implements OnInit {
       this.correoOriginal.set(u.correo);
       this.form.patchValue({
         nombre: u.nombre,
-        telefono: u.telefono ?? '',
+        telefono: String(u.telefono ?? '').replace(/\D/g, '').slice(0, 10),
         correo: u.correo,
         claveActual: '',
         documento: u.documento,
@@ -88,10 +89,17 @@ export class Perfil implements OnInit {
     if (!control.touched || !control.invalid) {
       return null;
     }
+    if (control.hasError('telefono')) {
+      return TELEFONO_ERROR;
+    }
     if (control.errors?.['email']) {
       return 'Este correo no es válido. Escribe otro correo.';
     }
     return vacio;
+  }
+
+  soloTelefono(event: Event): void {
+    dejarSoloDigitos(this.form.controls.telefono, event);
   }
 
   claveActualMensaje(): string | null {
@@ -132,7 +140,7 @@ export class Perfil implements OnInit {
       claveActual?: string;
     } = {
       nombre: raw.nombre.trim(),
-      telefono: raw.telefono.trim() || null,
+      telefono: raw.telefono.trim(),
     };
     if (correoCambio) {
       payload.correo = correo;
@@ -150,7 +158,7 @@ export class Perfil implements OnInit {
         this.correoOriginal.set(updated.correo);
         this.form.patchValue({
           nombre: updated.nombre,
-          telefono: updated.telefono ?? '',
+          telefono: String(updated.telefono ?? '').replace(/\D/g, '').slice(0, 10),
           correo: updated.correo,
           claveActual: '',
           documento: updated.documento,

@@ -51,6 +51,7 @@
           <a
             [routerLink]="link.path"
             routerLinkActive="is-active"
+            ariaCurrentWhenActive="page"
             [routerLinkActiveOptions]="{ exact: link.path === '/' }"
             class="flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-emerald-800 transition-colors hover:bg-emerald-50"
           >

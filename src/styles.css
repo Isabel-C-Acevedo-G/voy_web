@@ -46,9 +46,8 @@ body {
   color: var(--color-emerald-950);
 }
 
-/* Barra siempre visible, también si el contenido cabe. */
 html {
-  overflow-y: scroll;
+  overflow-y: auto;
   scrollbar-color: var(--color-emerald-600) var(--color-emerald-100);
 }
 
@@ -82,7 +81,7 @@ html:has(.app-shell) {
 /* Vista ruteada llena el main del shell (hermana de router-outlet). */
 main.page-enter > *:not(router-outlet) {
   display: block;
-  height: 100%;
+  height: auto;
   min-height: 0;
 }
 
@@ -112,6 +111,7 @@ button:not(:disabled) {
 .btn-primary {
   background-color: #047857;
   color: #ffffff;
+  min-height: 44px;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -121,5 +121,6 @@ button:not(:disabled) {
 nav a.is-active {
   background-color: #d1fae5;
   color: #022c22;
-  font-weight: 600;
+  font-weight: 700;
+  box-shadow: inset 4px 0 0 #047857;
 }

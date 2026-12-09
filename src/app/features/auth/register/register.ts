@@ -19,6 +19,7 @@ import {
   passwordErrorMessage,
   strongPasswordValidator,
 } from '../../../core/utils/password.validators';
+import { TELEFONO_ERROR, dejarSoloDigitos, telefonoValidator } from '../../../core/utils/telefono';
 
 function correosIgualesValidator(group: AbstractControl): ValidationErrors | null {
   const correo = String(group.get('correo')?.value ?? '')
@@ -64,7 +65,7 @@ export class Register {
       documento: ['', [Validators.required, Validators.maxLength(20)]],
       correo: ['', [Validators.required, Validators.email]],
       correoConfirmacion: ['', [Validators.required, Validators.email]],
-      telefono: [''],
+      telefono: ['', [telefonoValidator()]],
       clave: ['', [Validators.required, strongPasswordValidator()]],
       aceptaTratamientoDatos: [false, Validators.requiredTrue],
     },
@@ -82,6 +83,9 @@ export class Register {
   campoError(control: AbstractControl, vacio: string): string | null {
     if (!control.touched || !control.invalid) {
       return null;
+    }
+    if (control.hasError('telefono')) {
+      return TELEFONO_ERROR;
     }
     if (control.hasError('required') || control.hasError('requiredTrue')) {
       return vacio;
@@ -107,6 +111,10 @@ export class Register {
       return 'Correo inválido';
     }
     return null;
+  }
+
+  soloTelefono(event: Event): void {
+    dejarSoloDigitos(this.form.controls.telefono, event);
   }
 
   private enterApp(token: string, rol: string): void {
@@ -139,7 +147,7 @@ export class Register {
         tipoDocumento: raw.tipoDocumento,
         documento: raw.documento.trim(),
         correo,
-        telefono: raw.telefono.trim() || null,
+        telefono: raw.telefono.trim(),
         clave: raw.clave,
         aceptaTratamientoDatos: raw.aceptaTratamientoDatos,
       })

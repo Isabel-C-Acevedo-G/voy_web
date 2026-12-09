@@ -5,6 +5,6 @@ import { Component } from '@angular/core';
   imports: [],
   templateUrl: './list-page.html',
   styleUrl: './list-page.css',
-  host: { class: 'block h-full min-h-0' },
+  host: { class: 'block' },
 })
 export class ListPage {}
