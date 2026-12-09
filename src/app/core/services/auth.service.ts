@@ -101,7 +101,10 @@ export class AuthService {
       return;
     }
     this.me().subscribe({
-      error: () => this.clearSession(),
+      error: () => {
+        this.clearSession();
+        void this.router.navigateByUrl('/', { onSameUrlNavigation: 'reload' });
+      },
     });
   }
 
@@ -111,7 +114,7 @@ export class AuthService {
       this.flashSignal.set(message);
       this.alerts.warning(message);
     }
-    void this.router.navigate(['/']);
+    void this.router.navigateByUrl('/', { onSameUrlNavigation: 'reload' });
   }
 
   clearFlash(): void {

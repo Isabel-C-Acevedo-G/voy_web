@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 
@@ -18,14 +18,22 @@ export class App implements OnInit {
   private readonly alerts = inject(AlertService);
   private readonly router = inject(Router);
 
-  readonly showShell = signal(true);
+  /** Sidebar solo con sesión y fuera de la portada y los formularios públicos. */
+  readonly showShell = signal(false);
+
+  constructor() {
+    effect(() => {
+      this.auth.isAuthenticated();
+      this.syncShell();
+    });
+  }
 
   ngOnInit(): void {
     this.auth.restoreSession();
-    this.syncShell(this.router.url);
+    this.syncShell();
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
-      .subscribe((e) => this.syncShell(e.urlAfterRedirects));
+      .subscribe(() => this.syncShell());
 
     // Muestra flash de logout/sesión en toast Emerald
     const flash = this.auth.flash();
@@ -35,14 +43,24 @@ export class App implements OnInit {
     }
   }
 
-  private syncShell(url: string): void {
-    const path = url.split('?')[0];
-    const publicForm =
+  private syncShell(): void {
+    const path = (this.router.url.split(/[?#]/)[0] || '/');
+    const authForm =
       path === '/login' ||
       path === '/register' ||
       path === '/olvidar-clave' ||
       path === '/restablecer-clave';
-    const publicLanding = (path === '/' || path === '') && !this.auth.isAuthenticated();
-    this.showShell.set(!publicForm && !publicLanding);
+    this.showShell.set(this.auth.isAuthenticated() && !authForm && !this.activeRouteIsPublic());
+  }
+
+  private activeRouteIsPublic(): boolean {
+    let node = this.router.routerState.snapshot.root.firstChild;
+    while (node) {
+      if (node.data['public'] === true) {
+        return true;
+      }
+      node = node.firstChild;
+    }
+    return false;
   }
 }

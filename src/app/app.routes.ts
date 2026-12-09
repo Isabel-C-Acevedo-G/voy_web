@@ -12,18 +12,21 @@ export const routes: Routes = [
   {
     path: 'login',
     title: 'Login · VOY',
+    data: { public: true },
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
   },
   {
     path: 'register',
     title: 'Registro · VOY',
+    data: { public: true },
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/register/register').then((m) => m.Register),
   },
   {
     path: 'olvidar-clave',
     title: 'Recuperar contraseña · VOY',
+    data: { public: true },
     canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
@@ -31,6 +34,7 @@ export const routes: Routes = [
   {
     path: 'restablecer-clave',
     title: 'Nueva contraseña · VOY',
+    data: { public: true },
     canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/auth/reset-password/reset-password').then((m) => m.ResetPassword),
@@ -38,6 +42,7 @@ export const routes: Routes = [
   {
     path: '',
     title: 'VOY',
+    data: { public: true },
     canMatch: [publicLandingMatch],
     loadComponent: () => import('./features/landing/landing').then((m) => m.Landing),
   },
