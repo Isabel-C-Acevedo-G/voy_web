@@ -1,1 +1,28 @@
-/* Estilos vía Tailwind */
+.voy-skeleton {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.voy-skeleton-bar {
+  height: 4rem;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #d1fae5 0%, #ecfdf5 50%, #d1fae5 100%);
+  background-size: 200% 100%;
+  animation: voy-skeleton 1.2s ease-in-out infinite;
+}
+
+@keyframes voy-skeleton {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voy-skeleton-bar {
+    animation: none;
+    background: #d1fae5;
+  }
+}

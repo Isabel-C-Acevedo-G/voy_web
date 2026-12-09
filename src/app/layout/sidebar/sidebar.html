@@ -50,9 +50,9 @@
         <li>
           <a
             [routerLink]="link.path"
-            routerLinkActive="bg-emerald-100 text-emerald-800"
+            routerLinkActive="is-active"
             [routerLinkActiveOptions]="{ exact: link.path === '/' }"
-            class="flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-50"
+            class="flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-emerald-800 transition-colors hover:bg-emerald-50"
           >
             <app-nav-icon [name]="link.icon" />
             <span>{{ link.label }}</span>
@@ -65,7 +65,7 @@
   <div class="shrink-0 border-t border-emerald-100 px-4 py-3">
     @if (user(); as u) {
       <p class="truncate text-xs font-medium text-emerald-900">{{ u.nombre }}</p>
-      <p class="truncate text-xs text-emerald-600">{{ u.correo }}</p>
+      <p class="truncate text-xs text-emerald-800">{{ u.correo }}</p>
     }
     <button
       type="button"

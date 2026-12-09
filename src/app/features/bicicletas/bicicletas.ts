@@ -35,6 +35,7 @@ export class Bicicletas implements OnInit {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly editingId = signal<number | null>(null);
+  readonly editingMarca = signal('');
   readonly saving = signal(false);
   readonly isAdmin = computed(() => this.auth.rol() === 'administrador');
 
@@ -105,6 +106,7 @@ export class Bicicletas implements OnInit {
 
   startCreate(): void {
     this.editingId.set(null);
+    this.editingMarca.set('');
     this.form.reset({
       marca: '',
       color: '',
@@ -116,6 +118,7 @@ export class Bicicletas implements OnInit {
 
   startEdit(b: Bicicleta): void {
     this.editingId.set(b.idBicicleta);
+    this.editingMarca.set(b.marca);
     this.form.patchValue({
       marca: b.marca,
       color: b.color,
@@ -128,6 +131,7 @@ export class Bicicletas implements OnInit {
 
   cancelForm(): void {
     this.editingId.set(null);
+    this.editingMarca.set('');
     this.form.controls.numeroSerie.enable();
     this.form.reset({
       marca: '',

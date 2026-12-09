@@ -25,7 +25,7 @@
       (ngSubmit)="submit()"
     >
       <h2 class="text-lg font-semibold text-emerald-900">
-        {{ editingId() == null ? 'Registrar' : 'Editar #' + editingId() }}
+        {{ editingId() == null ? 'Registrar' : 'Editar ' + editingMarca() }}
       </h2>
 
       <label class="block space-y-1">
@@ -74,10 +74,10 @@
       <div class="flex flex-wrap gap-2">
         <button
           type="submit"
-          class="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-60"
+          class="btn-primary inline-flex min-h-11 flex-1 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
           [disabled]="saving()"
         >
-          {{ saving() ? 'Guardando…' : 'Registrar bicicleta' }}
+          {{ saving() ? 'Guardando…' : editingId() == null ? 'Registrar bicicleta' : 'Guardar cambios' }}
         </button>
         @if (editingId() != null) {
           <button
@@ -103,7 +103,11 @@
       <ul class="grid gap-4 pb-2">
         @for (b of pageItems(); track b.idBicicleta) {
           <li
-            class="rounded-[var(--radius-card)] border border-emerald-100 bg-white p-3 shadow-sm"
+            class="rounded-[var(--radius-card)] border p-3 shadow-sm"
+            [class.border-emerald-800]="b.idBicicleta === editingId()"
+            [class.bg-emerald-50]="b.idBicicleta === editingId()"
+            [class.border-emerald-100]="b.idBicicleta !== editingId()"
+            [class.bg-white]="b.idBicicleta !== editingId()"
           >
             <div class="flex items-start justify-between gap-2">
               <div>
@@ -127,7 +131,7 @@
                 · Propietario
               }
             </p>
-            <p class="mt-1 text-xs text-emerald-600">
+            <p class="mt-1 text-xs text-emerald-800">
               Registro {{ b.creadoEn | date: 'short' }}
             </p>
             <div class="mt-4 flex flex-wrap gap-2">
@@ -141,7 +145,7 @@
               @if (isAdmin()) {
                 <button
                   type="button"
-                  class="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-emerald-600"
+                  class="btn-primary inline-flex min-h-11 items-center justify-center rounded-xl px-3 py-1.5 text-sm font-semibold"
                   (click)="toggleEstado(b)"
                 >
                   {{ b.estado === 'activa' ? 'Desactivar' : 'Activar' }}

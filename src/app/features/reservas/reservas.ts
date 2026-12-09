@@ -33,6 +33,7 @@ export class Reservas implements OnInit {
   readonly pageSize = DEFAULT_PAGE_SIZE;
   readonly pageItems = computed(() => pageSlice(this.items(), this.page(), this.pageSize));
   readonly libres = signal<Espacio[]>([]);
+  readonly libresListos = signal(false);
   readonly espacios = signal<Espacio[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -61,6 +62,7 @@ export class Reservas implements OnInit {
 
   reload(): void {
     this.loading.set(true);
+    this.libresListos.set(false);
     this.error.set(null);
 
     const apply = (list: Reserva[]) => {
@@ -75,8 +77,14 @@ export class Reservas implements OnInit {
     };
 
     this.espaciosApi.list({ estado: 'libre', activo: true }).subscribe({
-      next: (list) => this.libres.set(list),
-      error: () => this.libres.set([]),
+      next: (list) => {
+        this.libres.set(list);
+        this.libresListos.set(true);
+      },
+      error: () => {
+        this.libres.set([]);
+        this.libresListos.set(true);
+      },
     });
 
     // Admin: la API devuelve todas. No se vuelve a filtrar en el cliente.

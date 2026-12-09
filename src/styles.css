@@ -108,3 +108,18 @@ a[href],
 button:not(:disabled) {
   cursor: pointer;
 }
+
+.btn-primary {
+  background-color: #047857;
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #065f46;
+}
+
+nav a.is-active {
+  background-color: #d1fae5;
+  color: #022c22;
+  font-weight: 600;
+}

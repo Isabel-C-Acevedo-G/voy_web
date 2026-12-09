@@ -73,7 +73,7 @@
             autocomplete="new-password"
             class="w-full rounded-xl border border-emerald-200 px-3 py-2 text-emerald-950 focus-visible:border-emerald-500 focus-visible:outline-2 focus-visible:outline-emerald-500"
           />
-          <span class="text-xs text-emerald-600"
+          <span class="text-xs text-emerald-800"
             >Confirma tu contraseña para guardar el nuevo correo.</span
           >
           @if (claveActualMensaje(); as msg) {
@@ -97,10 +97,10 @@
           />
         </label>
       </div>
-      <p class="text-xs text-emerald-600">El documento no se edita aquí.</p>
+      <p class="text-xs text-emerald-800">El documento no se edita aquí.</p>
       <button
         type="submit"
-        class="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-60"
+        class="btn-primary rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
         [disabled]="saving()"
       >
         {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
