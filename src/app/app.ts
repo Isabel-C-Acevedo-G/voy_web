@@ -37,11 +37,12 @@ export class App implements OnInit {
 
   private syncShell(url: string): void {
     const path = url.split('?')[0];
-    this.showShell.set(
-      path !== '/login' &&
-        path !== '/register' &&
-        path !== '/olvidar-clave' &&
-        path !== '/restablecer-clave',
-    );
+    const publicForm =
+      path === '/login' ||
+      path === '/register' ||
+      path === '/olvidar-clave' ||
+      path === '/restablecer-clave';
+    const publicLanding = (path === '/' || path === '') && !this.auth.isAuthenticated();
+    this.showShell.set(!publicForm && !publicLanding);
   }
 }

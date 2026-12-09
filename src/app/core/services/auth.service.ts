@@ -27,7 +27,7 @@ function pathsForRole(rol: string | null | undefined): string[] {
     ];
   }
   if (rol === 'vigilante') {
-    return [...shared, '/ingresos', '/salidas', '/incidentes', '/notas'];
+    return [...shared, '/reservas', '/ingresos', '/salidas', '/incidentes', '/notas'];
   }
   return [...shared, '/reservas'];
 }
@@ -110,7 +110,7 @@ export class AuthService {
       this.flashSignal.set(message);
       this.alerts.warning(message);
     }
-    void this.router.navigate(['/login']);
+    void this.router.navigate(['/']);
   }
 
   clearFlash(): void {

@@ -1,8 +1,12 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanMatchFn, Routes } from '@angular/router';
 
+import { AuthService } from './core/services/auth.service';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { roleGuard } from './core/guards/role.guard';
+
+const publicLandingMatch: CanMatchFn = () => !inject(AuthService).isAuthenticated();
 
 export const routes: Routes = [
   {
@@ -33,6 +37,12 @@ export const routes: Routes = [
   },
   {
     path: '',
+    title: 'VOY',
+    canMatch: [publicLandingMatch],
+    loadComponent: () => import('./features/landing/landing').then((m) => m.Landing),
+  },
+  {
+    path: '',
     title: 'Inicio · VOY',
     canActivate: [authGuard],
     loadComponent: () => import('./features/home/home').then((m) => m.Home),
@@ -47,7 +57,7 @@ export const routes: Routes = [
     path: 'reservas',
     title: 'Reservas · VOY',
     canActivate: [authGuard, roleGuard],
-    data: { roles: ['ciclista', 'administrador'] },
+    data: { roles: ['ciclista', 'administrador', 'vigilante'] },
     loadComponent: () => import('./features/reservas/reservas').then((m) => m.Reservas),
   },
   {

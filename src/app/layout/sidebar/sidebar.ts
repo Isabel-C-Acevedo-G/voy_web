@@ -30,7 +30,7 @@ export class Sidebar {
   private readonly allLinks: NavLink[] = [
     { path: '/', label: 'Inicio', icon: 'home' },
     { path: '/bicicletas', label: 'Bicicletas', icon: 'bike' },
-    { path: '/reservas', label: 'Reservas', icon: 'calendar', roles: ['ciclista', 'administrador'] },
+    { path: '/reservas', label: 'Reservas', icon: 'calendar', roles: ['ciclista', 'administrador', 'vigilante'] },
     { path: '/perfil', label: 'Mi perfil', icon: 'user' },
     { path: '/espacios', label: 'Espacios', icon: 'grid' },
     { path: '/ingresos', label: 'Ingresos', icon: 'login', roles: ['administrador', 'vigilante'] },
