@@ -157,6 +157,6 @@ export class Incidentes implements OnInit {
     if (Array.isArray(detail)) {
       return detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(' · ');
     }
-    return 'Error en incidentes';
+    return 'No se pudo guardar el incidente. Revisa la descripción e inténtalo de nuevo.';
   }
 }

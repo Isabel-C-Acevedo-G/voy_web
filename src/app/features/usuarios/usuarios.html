@@ -2,7 +2,7 @@
   <div listHeader class="space-y-4">
     <header>
       <h1 class="text-3xl font-extrabold text-emerald-950">Usuarios</h1>
-      <p class="text-emerald-700">Gestión de rol y estado (auditoría en backend).</p>
+      <p class="text-emerald-700">Cambia el rol o el estado. El motivo queda en el historial.</p>
     </header>
 
     @if (error(); as err) {
@@ -23,8 +23,8 @@
               formControlName="nuevoEstado"
               class="w-full rounded-xl border border-emerald-200 px-3 py-2"
             >
-              <option value="activo">activo</option>
-              <option value="inactivo">inactivo</option>
+              <option value="activo">Activo</option>
+              <option value="inactivo">Inactivo</option>
             </select>
           </label>
           <label class="block space-y-1">
@@ -44,7 +44,7 @@
           <input
             formControlName="motivo"
             class="w-full rounded-xl border border-emerald-200 px-3 py-2"
-            placeholder="Obligatorio para auditoría"
+            placeholder="Escribe por qué cambias el rol o el estado."
           />
           @if (campoError(form.controls.motivo, 'Escribe por qué cambias el rol o el estado.'); as msg) {
             <span class="block text-xs text-red-600">{{ msg }}</span>
@@ -56,7 +56,7 @@
             class="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-60"
             [disabled]="saving()"
           >
-            {{ saving() ? 'Guardando…' : 'Aplicar' }}
+            {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
           </button>
           <button
             type="button"
@@ -113,7 +113,7 @@
                 class="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 px-3 py-1.5 text-sm text-emerald-800 hover:bg-emerald-50"
                 (click)="openGestion(u)"
               >
-                Gestionar
+                Cambiar rol o estado
               </button>
             </div>
           </li>

@@ -174,6 +174,6 @@ export class Ingresos implements OnInit {
     if (Array.isArray(detail)) {
       return detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(' · ');
     }
-    return 'Error en ingresos';
+    return 'No se pudo registrar el ingreso. Revisa la bicicleta e inténtalo de nuevo.';
   }
 }

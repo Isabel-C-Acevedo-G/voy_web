@@ -99,7 +99,11 @@ export class Reportes {
         this.loading.set(false);
         this.data.set(null);
         const detail = err.error?.detail;
-        this.error.set(typeof detail === 'string' ? detail : 'No se pudo generar el reporte');
+        this.error.set(
+          typeof detail === 'string'
+            ? detail
+            : 'No se pudo generar el reporte. Revisa las fechas e inténtalo de nuevo.',
+        );
       },
     });
   }
@@ -126,7 +130,7 @@ export class Reportes {
       },
       error: () => {
         this.descargando.set(false);
-        this.error.set('No se pudo descargar el CSV');
+        this.error.set('No se pudo descargar el CSV. Genera el reporte otra vez.');
       },
     });
   }

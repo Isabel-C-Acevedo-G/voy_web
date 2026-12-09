@@ -154,7 +154,7 @@ export class Notas implements OnInit {
         },
         error: (err: HttpErrorResponse) => {
           this.loading.set(false);
-          this.error.set(this.errMsg(err, 'No se pudieron cargar las notas'));
+          this.error.set(this.errMsg(err, 'No se pudieron cargar las notas. Recarga la página.'));
         },
       });
   }
@@ -203,7 +203,9 @@ export class Notas implements OnInit {
         },
         error: (err: HttpErrorResponse) => {
           this.saving.set(false);
-          this.error.set(this.errMsg(err, 'No se pudo crear la nota'));
+          this.error.set(
+            this.errMsg(err, 'No se pudo crear la nota. Elige el movimiento, escribe el texto e inténtalo de nuevo.'),
+          );
         },
       });
   }

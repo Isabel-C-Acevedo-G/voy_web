@@ -117,6 +117,6 @@ export class Espacios implements OnInit {
     if (Array.isArray(detail)) {
       return detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(' · ');
     }
-    return 'Error en espacios';
+    return 'No se pudo guardar el espacio. Revisa el código e inténtalo de nuevo.';
   }
 }

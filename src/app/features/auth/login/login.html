@@ -30,7 +30,7 @@
     (ngSubmit)="submit()"
   >
     <label class="block space-y-1">
-      <span class="text-sm font-medium text-emerald-800">Usuario</span>
+      <span class="text-sm font-medium text-emerald-800">Correo o documento</span>
       <input
         #usernameInput
         type="text"
@@ -49,7 +49,7 @@
     </label>
 
     <label class="block space-y-1">
-      <span class="text-sm font-medium text-emerald-800">Clave</span>
+      <span class="text-sm font-medium text-emerald-800">Contraseña</span>
       <input
         #passwordInput
         type="text"
@@ -79,7 +79,7 @@
       class="w-full rounded-xl bg-emerald-500 py-2.5 font-semibold text-white hover:bg-emerald-600 disabled:opacity-60"
       [disabled]="loading()"
     >
-      {{ loading() ? 'Entrando…' : 'Entrar' }}
+      {{ loading() ? 'Iniciando sesión…' : 'Iniciar sesión' }}
     </button>
   </form>
 

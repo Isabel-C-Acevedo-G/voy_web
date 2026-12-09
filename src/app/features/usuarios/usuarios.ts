@@ -134,6 +134,6 @@ export class Usuarios implements OnInit {
     if (Array.isArray(detail)) {
       return detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(' · ');
     }
-    return 'Error al gestionar usuario';
+    return 'No se pudo guardar el usuario. Revisa el motivo e inténtalo de nuevo.';
   }
 }

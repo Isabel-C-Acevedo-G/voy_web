@@ -2,7 +2,9 @@
   <div pageTitle>
     <header>
       <h1 class="text-3xl font-extrabold text-emerald-950">Notas</h1>
-      <p class="text-emerald-700">Aclaran ingresos y salidas sin borrarlos.</p>
+      <p class="text-emerald-700">
+        Escribe una aclaración sobre un ingreso o una salida. La nota no borra el movimiento.
+      </p>
     </header>
   </div>
 
@@ -24,8 +26,8 @@
             formControlName="tipoMovimiento"
             class="w-full rounded-xl border border-emerald-200 px-3 py-2"
           >
-            <option value="ingreso">ingreso</option>
-            <option value="salida">salida</option>
+            <option value="ingreso">Ingreso</option>
+            <option value="salida">Salida</option>
           </select>
         </label>
         <label class="block space-y-1">
@@ -77,8 +79,8 @@
           class="w-full rounded-xl border border-emerald-200 px-3 py-2"
         >
           <option value="">Todos</option>
-          <option value="ingreso">ingreso</option>
-          <option value="salida">salida</option>
+          <option value="ingreso">Ingreso</option>
+          <option value="salida">Salida</option>
         </select>
       </label>
       <label class="block space-y-1">
@@ -124,7 +126,7 @@
               <span class="text-xs text-emerald-600">{{ n.fecha | date: 'short' }}</span>
             </div>
             <p class="mt-2 text-emerald-900">{{ n.texto }}</p>
-            <p class="mt-1 text-xs text-emerald-600">Autor #{{ n.idAdministrador }}</p>
+            <p class="mt-1 text-xs text-emerald-600">Registrada por el administrador</p>
           </li>
         }
       </ul>

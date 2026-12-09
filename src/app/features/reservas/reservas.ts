@@ -172,6 +172,6 @@ export class Reservas implements OnInit {
     if (Array.isArray(detail)) {
       return detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(' · ');
     }
-    return 'Error en reservas';
+    return 'No se pudo guardar la reserva. Elige un espacio libre e inténtalo de nuevo.';
   }
 }

@@ -79,7 +79,7 @@ export class Perfil implements OnInit {
       next: (u) => apply(u),
       error: () => {
         this.loading.set(false);
-        this.error.set('No se pudo cargar el perfil');
+        this.error.set('No se pudo cargar el perfil. Recarga la página.');
       },
     });
   }
@@ -99,7 +99,7 @@ export class Perfil implements OnInit {
     if (!control.touched || !this.correoCambio || control.value.trim()) {
       return null;
     }
-    return 'Ingresa tu clave actual para confirmar el cambio de correo';
+    return 'Ingresa tu contraseña actual para confirmar el cambio de correo';
   }
 
   submit(): void {
@@ -181,11 +181,11 @@ export class Perfil implements OnInit {
                 ? String(detail.message)
                 : Array.isArray(detail)
                   ? detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(' · ')
-                  : 'No se pudo guardar';
+                  : 'No se pudieron guardar los cambios. Revisa los datos e inténtalo de nuevo.';
           this.error.set(msg);
           this.alerts.error(msg);
         } catch {
-          const fallback = 'No se pudo guardar';
+          const fallback = 'No se pudieron guardar los cambios. Revisa los datos e inténtalo de nuevo.';
           this.error.set(fallback);
           this.alerts.error(fallback);
         }

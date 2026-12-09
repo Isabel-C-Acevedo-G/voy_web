@@ -3,7 +3,7 @@
   <div class="space-y-4">
     <header>
       <h1 class="text-3xl font-extrabold text-emerald-950">Reportes</h1>
-      <p class="text-emerald-700">Ocupación, movimientos y usuarios frecuentes (Emerald).</p>
+      <p class="text-emerald-700">Ocupación, movimientos y usuarios frecuentes.</p>
     </header>
 
     @if (error(); as err) {
@@ -52,7 +52,7 @@
         [disabled]="descargando()"
         (click)="descargarCsv()"
       >
-        {{ descargando() ? 'Descargando…' : 'Descargar' }}
+        {{ descargando() ? 'Descargando…' : 'Descargar CSV' }}
       </button>
     </form>
   </div>

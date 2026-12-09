@@ -148,7 +148,7 @@ export class Bicicletas implements OnInit {
 
     const user = this.auth.user();
     if (!user) {
-      this.error.set('Sesión no cargada');
+      this.error.set('Tu sesión no está lista. Vuelve a iniciar sesión.');
       return;
     }
 
@@ -211,6 +211,6 @@ export class Bicicletas implements OnInit {
     if (Array.isArray(detail)) {
       return detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(' · ');
     }
-    return 'Error al guardar';
+    return 'No se pudo guardar la bicicleta. Revisa los datos e inténtalo de nuevo.';
   }
 }

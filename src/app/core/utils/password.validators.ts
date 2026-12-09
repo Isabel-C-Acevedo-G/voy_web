@@ -2,7 +2,7 @@ import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 /** Misma política que `UsuarioRegister.password_segura` en voy_api. */
 export const PASSWORD_RULES_HINT =
-  'Mín. 8 · mayúscula · minúscula · número · sin espacios';
+  'Usa 8 caracteres o más, con mayúscula, minúscula y número, y sin espacios.';
 
 export function strongPasswordValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
@@ -34,13 +34,13 @@ export function passwordErrorMessage(errors: ValidationErrors | null | undefined
     return null;
   }
   if (errors['required']) {
-    return 'La clave es obligatoria';
+    return 'Escribe una contraseña.';
   }
   if (errors['passwordSpaces']) {
     return 'La contraseña no puede contener espacios';
   }
   if (errors['minlength']) {
-    return 'La contraseña debe tener al menos 8 caracteres';
+    return 'Usa al menos 8 caracteres, con mayúscula, minúscula y número.';
   }
   if (errors['passwordUppercase']) {
     return 'La contraseña debe incluir una mayúscula';

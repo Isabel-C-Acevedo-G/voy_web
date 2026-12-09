@@ -40,7 +40,7 @@
             class="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-60"
             [disabled]="saving()"
           >
-            {{ saving() ? 'Guardando…' : editingId() == null ? 'Crear' : 'Actualizar #' + editingId() }}
+            {{ saving() ? 'Guardando…' : editingId() == null ? 'Crear espacio' : 'Actualizar #' + editingId() }}
           </button>
           @if (editingId() != null) {
             <button
@@ -48,7 +48,7 @@
               class="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 px-3 py-2 text-sm text-emerald-800"
               (click)="startCreate()"
             >
-              Nuevo
+              Nuevo espacio
             </button>
           }
         </div>

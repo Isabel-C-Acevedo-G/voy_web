@@ -137,7 +137,7 @@ export class Salidas implements OnInit {
         next: (s) => {
           this.saving.set(false);
           this.ok.set(
-            `Salida #${s.idSalida} OK` +
+            `Salida ${s.idSalida} registrada.` +
               (s.duracionMinutos != null ? ` · ${s.duracionMinutos} min` : ''),
           );
           this.form.reset({
@@ -164,6 +164,6 @@ export class Salidas implements OnInit {
     if (Array.isArray(detail)) {
       return detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(' · ');
     }
-    return 'Error en salidas';
+    return 'No se pudo registrar la salida. Revisa el ingreso y las tres casillas.';
   }
 }

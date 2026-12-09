@@ -92,7 +92,7 @@ export class Login implements AfterViewInit, OnDestroy {
 
     if (!username || !password) {
       this.form.markAllAsTouched();
-      this.error.set('Escribe tu correo (o documento) y tu clave');
+      this.error.set('Escribe tu correo (o documento) y tu contraseña');
       return;
     }
 
@@ -112,7 +112,7 @@ export class Login implements AfterViewInit, OnDestroy {
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
         if (err.status === 401) {
-          this.error.set('Credenciales inválidas. Revisa tu correo y tu clave.');
+          this.error.set('Credenciales inválidas. Revisa tu correo y tu contraseña.');
           return;
         }
         const detail = err.error?.detail;
