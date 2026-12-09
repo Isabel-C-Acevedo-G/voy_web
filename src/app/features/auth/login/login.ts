@@ -102,8 +102,10 @@ export class Login implements AfterViewInit, OnDestroy {
       next: (res) => {
         this.auth.clearFlash();
         this.auth.me().subscribe({ error: () => undefined });
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-        const dest = returnUrl || this.auth.homeForRole(res.rol);
+        const dest = this.auth.destinationFor(
+          res.rol,
+          this.route.snapshot.queryParamMap.get('returnUrl'),
+        );
         void this.router.navigateByUrl(dest);
         this.loading.set(false);
       },

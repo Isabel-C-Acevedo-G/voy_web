@@ -11,6 +11,27 @@ import { AlertService } from './alert.service';
 const TOKEN_KEY = 'voy_token';
 const ROL_KEY = 'voy_rol';
 
+/** Rutas que cada rol puede abrir. Alineado con app.routes.ts. */
+function pathsForRole(rol: string | null | undefined): string[] {
+  const shared = ['/bicicletas', '/perfil', '/espacios'];
+  if (rol === 'administrador') {
+    return [
+      ...shared,
+      '/reservas',
+      '/ingresos',
+      '/salidas',
+      '/incidentes',
+      '/notas',
+      '/usuarios',
+      '/reportes',
+    ];
+  }
+  if (rol === 'vigilante') {
+    return [...shared, '/ingresos', '/salidas', '/incidentes', '/notas'];
+  }
+  return [...shared, '/reservas'];
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -120,6 +141,25 @@ export class AuthService {
       default:
         return '/bicicletas';
     }
+  }
+
+  /**
+   * Tras el login, la raíz (`/`) y una ruta de otro rol no deben pisar
+   * la pantalla del rol. Un returnUrl interno permitido sí se respeta.
+   */
+  destinationFor(rol: string | null | undefined, returnUrl: string | null | undefined): string {
+    const home = this.homeForRole(rol);
+    const raw = (returnUrl ?? '').trim();
+    if (!raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) {
+      return home;
+    }
+    const path = raw.split(/[?#]/)[0] || '/';
+    if (path === '/' || path === '/login' || path === '/register' || path === '/forbidden') {
+      return home;
+    }
+    const allowed = pathsForRole(rol);
+    const ok = allowed.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+    return ok ? raw : home;
   }
 
   private persistSession(token: string, rol: string): void {
