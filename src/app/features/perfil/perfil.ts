@@ -13,7 +13,7 @@ import { Loading } from '../../shared/loading/loading';
   imports: [ReactiveFormsModule, Loading],
   templateUrl: './perfil.html',
   styleUrl: './perfil.css',
-  host: { class: 'block h-full min-h-0 overflow-y-auto' },
+  host: { class: 'block h-full min-h-0 overflow-y-scroll' },
 })
 export class Perfil implements OnInit {
   private readonly auth = inject(AuthService);

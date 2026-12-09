@@ -46,6 +46,31 @@ body {
   color: var(--color-emerald-950);
 }
 
+/* Barra siempre visible, también si el contenido cabe. */
+html {
+  overflow-y: scroll;
+  scrollbar-color: var(--color-emerald-600) var(--color-emerald-100);
+}
+
+html:has(.app-shell) {
+  overflow-y: hidden;
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-emerald-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-emerald-600);
+  border: 2px solid var(--color-emerald-100);
+  border-radius: 999px;
+}
+
 .page-enter {
   animation: page-enter 200ms ease-out;
 }
