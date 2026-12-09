@@ -11,6 +11,10 @@ import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/paginatio
 import { FormListPage } from '../../shared/form-list-page/form-list-page';
 import { Loading } from '../../shared/loading/loading';
 
+function textoPresente(control: AbstractControl): { required: true } | null {
+  return String(control.value ?? '').trim() ? null : { required: true };
+}
+
 @Component({
   selector: 'app-bicicletas',
   imports: [ReactiveFormsModule, DatePipe, Pagination, FormListPage, Loading],
@@ -38,13 +42,15 @@ export class Bicicletas implements OnInit {
 
   readonly form = this.fb.nonNullable.group({
     marca: ['', [Validators.required, Validators.maxLength(50)]],
-    modelo: ['', [Validators.required, Validators.maxLength(50)]],
     color: ['', [Validators.required, Validators.maxLength(50)]],
     tipo: ['' as TipoBicicleta | ''],
+    tipoCual: [''],
     numeroSerie: ['', [Validators.required, Validators.maxLength(40)]],
   });
 
   ngOnInit(): void {
+    this.form.controls.tipo.valueChanges.subscribe((tipo) => this.syncCual(tipo));
+    this.syncCual(this.form.controls.tipo.value);
     this.reload();
   }
 
@@ -101,9 +107,9 @@ export class Bicicletas implements OnInit {
     this.editingId.set(null);
     this.form.reset({
       marca: '',
-      modelo: '',
       color: '',
       tipo: '',
+      tipoCual: '',
       numeroSerie: '',
     });
   }
@@ -112,9 +118,9 @@ export class Bicicletas implements OnInit {
     this.editingId.set(b.idBicicleta);
     this.form.patchValue({
       marca: b.marca,
-      modelo: b.modelo,
       color: b.color,
       tipo: b.tipo ?? '',
+      tipoCual: b.tipo === 'otra' ? b.modelo : '',
       numeroSerie: b.numeroSerie,
     });
     this.form.controls.numeroSerie.disable();
@@ -125,9 +131,9 @@ export class Bicicletas implements OnInit {
     this.form.controls.numeroSerie.enable();
     this.form.reset({
       marca: '',
-      modelo: '',
       color: '',
       tipo: '',
+      tipoCual: '',
       numeroSerie: '',
     });
   }
@@ -154,6 +160,7 @@ export class Bicicletas implements OnInit {
 
     const raw = this.form.getRawValue();
     const tipo = raw.tipo || null;
+    const cual = raw.tipoCual.trim();
     this.saving.set(true);
 
     const editId = this.editingId();
@@ -162,10 +169,10 @@ export class Bicicletas implements OnInit {
         .create({
           idPropietario: user.idUsuario,
           marca: raw.marca,
-          modelo: raw.modelo,
           color: raw.color,
           tipo,
           numeroSerie: raw.numeroSerie,
+          ...(tipo === 'otra' && cual ? { modelo: cual } : {}),
         })
         .subscribe({
           next: () => {
@@ -185,9 +192,9 @@ export class Bicicletas implements OnInit {
     this.bicicletasApi
       .update(editId, {
         marca: raw.marca,
-        modelo: raw.modelo,
         color: raw.color,
         tipo,
+        ...(tipo === 'otra' && cual ? { modelo: cual } : {}),
       })
       .subscribe({
         next: () => {
@@ -201,6 +208,17 @@ export class Bicicletas implements OnInit {
           this.error.set(this.errMsg(err));
         },
       });
+  }
+
+  private syncCual(tipo: string): void {
+    const cual = this.form.controls.tipoCual;
+    if (tipo === 'otra') {
+      cual.setValidators([textoPresente, Validators.maxLength(50)]);
+    } else {
+      cual.setValue('', { emitEvent: false });
+      cual.clearValidators();
+    }
+    cual.updateValueAndValidity({ emitEvent: false });
   }
 
   private errMsg(err: HttpErrorResponse): string {

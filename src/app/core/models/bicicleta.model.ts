@@ -19,7 +19,7 @@ export interface Bicicleta {
 
 export interface BicicletaCreate {
   marca: string;
-  modelo: string;
+  modelo?: string;
   color: string;
   tipo?: TipoBicicleta | null;
   numeroSerie: string;
