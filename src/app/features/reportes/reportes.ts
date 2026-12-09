@@ -80,6 +80,7 @@ export class Reportes {
     this.csvPreview.set(null);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.error.set('Indica el tipo y un rango de fechas.');
       return;
     }
     const raw = this.form.getRawValue();
@@ -89,6 +90,9 @@ export class Reportes {
         this.data.set(res);
         this.page.set(1);
         this.loading.set(false);
+        queueMicrotask(() => {
+          document.getElementById('reporte-resultado')?.scrollIntoView({ block: 'nearest' });
+        });
       },
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
@@ -125,13 +129,22 @@ export class Reportes {
     return `${Math.round((value / max) * 100)}%`;
   }
 
+  /** Calendario America/Bogota. toISOString() pasa al día siguiente después de las 19:00. */
   private isoToday(): string {
-    return new Date().toISOString().slice(0, 10);
+    return this.isoInBogota(0);
   }
 
   private isoDaysAgo(days: number): string {
-    const d = new Date();
-    d.setDate(d.getDate() - days);
-    return d.toISOString().slice(0, 10);
+    return this.isoInBogota(-days);
+  }
+
+  private isoInBogota(offsetDays: number): string {
+    const shifted = new Date(Date.now() + offsetDays * 86_400_000);
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Bogota',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(shifted);
   }
 }
