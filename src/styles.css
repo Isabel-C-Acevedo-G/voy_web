@@ -108,9 +108,11 @@ button:not(:disabled) {
   cursor: pointer;
 }
 
-.btn-primary {
+.btn-primary,
+.btn-primary:disabled {
   background-color: #047857;
   color: #ffffff;
+  opacity: 1;
   min-height: 44px;
 }
 
