@@ -56,6 +56,7 @@ export class Bicicletas implements OnInit {
   readonly isAdmin = computed(() => this.auth.rol() === 'administrador');
   readonly isVigilante = computed(() => this.auth.rol() === 'vigilante');
   readonly ciclistas = signal<Usuario[]>([]);
+  readonly duenoAbierto = signal(false);
   readonly altaAbierta = signal(false);
   readonly creandoCiclista = signal(false);
   readonly altaError = signal<string | null>(null);
@@ -99,9 +100,33 @@ export class Bicicletas implements OnInit {
     return this.ciclistas().find((u) => u.idUsuario === id)?.nombre ?? '';
   }
 
-  abrirAlta(): void {
+  etiquetaDueno(): string {
+    const id = Number(this.form.controls.idPropietario.value);
+    if (!Number.isFinite(id) || id <= 0) {
+      return 'Selecciona…';
+    }
+    return this.nombreDueno(id) || 'Selecciona…';
+  }
+
+  toggleDueno(): void {
+    this.duenoAbierto.update((abierto) => !abierto);
+  }
+
+  elegirDueno(id: number): void {
+    this.form.controls.idPropietario.setValue(String(id));
+    this.form.controls.idPropietario.markAsTouched();
+    this.duenoAbierto.set(false);
+  }
+
+  mostrarAlta(): void {
     this.altaError.set(null);
-    this.altaAbierta.update((abierta) => !abierta);
+    this.duenoAbierto.set(false);
+    this.altaAbierta.set(true);
+  }
+
+  cerrarAlta(): void {
+    this.altaAbierta.set(false);
+    this.altaError.set(null);
   }
 
   soloTelefono(event: Event): void {
@@ -164,7 +189,8 @@ export class Bicicletas implements OnInit {
             aceptaTratamientoDatos: false,
           });
           this.altaAbierta.set(false);
-          this.alerts.success('Ciclista creado. Quedó elegido como dueño.');
+          this.duenoAbierto.set(false);
+          this.alerts.success('Usuario creado. Quedó elegido como dueño.');
         },
         error: (err: HttpErrorResponse) => {
           this.creandoCiclista.set(false);
@@ -261,6 +287,7 @@ export class Bicicletas implements OnInit {
   cancelForm(): void {
     this.editingId.set(null);
     this.editingMarca.set('');
+    this.duenoAbierto.set(false);
     this.form.controls.numeroSerie.enable();
     this.form.reset({
       idPropietario: '',
