@@ -21,42 +21,59 @@
       <div class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ err }}</div>
     }
 
-    <form
-      class="grid gap-3 rounded-[var(--radius-card)] border border-emerald-100 bg-white p-3 shadow-sm"
-      [formGroup]="form"
-      (ngSubmit)="submit()"
-    >
+    <div class="grid gap-3 rounded-[var(--radius-card)] border border-emerald-100 bg-white p-3 shadow-sm">
       <h2 class="text-lg font-semibold text-emerald-900">
         {{ editingId() == null ? 'Registrar' : 'Editar ' + editingMarca() }}
       </h2>
 
       @if (isVigilante()) {
-        <div class="space-y-3">
-          <div class="flex items-end gap-2">
-            <label class="block min-w-0 flex-1 space-y-1">
-              <span class="text-sm font-medium text-emerald-800">Dueño<span aria-hidden="true"> *</span></span>
-              <select formControlName="idPropietario" class="w-full rounded-xl border border-emerald-200 px-3 py-2">
-                <option value="">Selecciona…</option>
+        <div class="space-y-1">
+          <span class="text-sm font-medium text-emerald-800" id="dueno-label">Dueño<span aria-hidden="true"> *</span></span>
+          <button
+            type="button"
+            class="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-emerald-200 px-3 py-2 text-left text-emerald-950"
+            [attr.aria-expanded]="duenoAbierto()"
+            aria-labelledby="dueno-label dueno-valor"
+            (click)="toggleDueno()"
+          >
+            <span class="truncate" id="dueno-valor">{{ etiquetaDueno() }}</span>
+            <span aria-hidden="true" class="text-emerald-700">▾</span>
+          </button>
+          @if (duenoAbierto()) {
+            <div class="overflow-hidden rounded-xl border border-emerald-200">
+              <button
+                type="button"
+                class="w-full border-b border-emerald-100 bg-emerald-50 px-3 py-2.5 text-left text-sm font-semibold text-emerald-900"
+                (click)="mostrarAlta()"
+              >
+                + Crear usuario nuevo
+              </button>
+              <ul class="max-h-52 overflow-y-auto bg-white">
                 @for (u of ciclistas(); track u.idUsuario) {
-                  <option [value]="u.idUsuario">{{ u.nombre }}</option>
+                  <li>
+                    <button
+                      type="button"
+                      class="w-full px-3 py-2 text-left text-sm text-emerald-950 hover:bg-emerald-50"
+                      [class.bg-emerald-50]="form.controls.idPropietario.value === '' + u.idUsuario"
+                      (click)="elegirDueno(u.idUsuario)"
+                    >
+                      {{ u.nombre }}
+                    </button>
+                  </li>
+                } @empty {
+                  <li class="px-3 py-2 text-sm text-emerald-700">Todavía no hay ciclistas.</li>
                 }
-              </select>
-              @if (campoError(form.controls.idPropietario, 'Elige el ciclista dueño.'); as msg) {
-                <span class="block text-xs text-red-600">{{ msg }}</span>
-              }
-            </label>
-            <button
-              type="button"
-              class="btn-primary inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold"
-              (click)="abrirAlta()"
-            >
-              {{ altaAbierta() ? 'Cerrar' : 'Crear ciclista' }}
-            </button>
-          </div>
+              </ul>
+            </div>
+          }
+          @if (campoError(form.controls.idPropietario, 'Elige el ciclista dueño.'); as msg) {
+            <span class="block text-xs text-red-600">{{ msg }}</span>
+          }
+        </div>
 
-          @if (altaAbierta()) {
-            <div class="space-y-3 rounded-xl border border-emerald-100 bg-emerald-50 p-3" [formGroup]="alta">
-              <p class="text-sm font-medium text-emerald-900">El ciclista nuevo queda como dueño. No se crea administrador ni vigilante.</p>
+        @if (altaAbierta()) {
+          <form class="space-y-3 rounded-xl border border-emerald-100 bg-emerald-50 p-3" [formGroup]="alta" (ngSubmit)="crearCiclista()">
+            <p class="text-sm font-medium text-emerald-900">El usuario nuevo queda como ciclista y como dueño de la bicicleta.</p>
               @if (altaError(); as err) {
                 <div class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ err }}</div>
               }
@@ -123,19 +140,27 @@
                   <span class="block text-xs text-red-600">{{ msg }}</span>
                 }
               </div>
-              <button
-                type="button"
-                class="btn-primary inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold"
-                [disabled]="creandoCiclista()"
-                (click)="crearCiclista()"
-              >
-                {{ creandoCiclista() ? 'Creando…' : 'Crear ciclista' }}
-              </button>
-            </div>
-          }
-        </div>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="submit"
+                  class="btn-primary inline-flex min-h-11 flex-1 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold"
+                  [disabled]="creandoCiclista()"
+                >
+                  {{ creandoCiclista() ? 'Creando…' : 'Crear usuario' }}
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-medium text-emerald-800"
+                  (click)="cerrarAlta()"
+                >
+                  Cancelar
+                </button>
+              </div>
+          </form>
+        }
       }
 
+      <form class="grid gap-3" [formGroup]="form" (ngSubmit)="submit()">
       <label class="block space-y-1">
         <span class="text-sm font-medium text-emerald-800">Marca<span aria-hidden="true"> *</span></span>
         <input formControlName="marca" class="w-full rounded-xl border border-emerald-200 px-3 py-2" />
@@ -197,7 +222,8 @@
           </button>
         }
       </div>
-    </form>
+      </form>
+    </div>
   </div>
 
   <div pageList>

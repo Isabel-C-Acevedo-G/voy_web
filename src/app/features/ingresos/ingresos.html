@@ -25,26 +25,174 @@
       </div>
     }
 
-    <form
-      class="grid gap-3 rounded-[var(--radius-card)] border border-emerald-100 bg-white p-3 shadow-sm"
-      [formGroup]="form"
-      (ngSubmit)="submit()"
-    >
-      <label class="block space-y-1">
-        <span class="text-sm font-medium text-emerald-800">Bicicleta</span>
-        <select
-          formControlName="idBicicleta"
-          class="w-full rounded-xl border border-emerald-200 px-3 py-2"
+    <div class="grid gap-3 rounded-[var(--radius-card)] border border-emerald-100 bg-white p-3 shadow-sm">
+      <div class="space-y-1">
+        <span class="text-sm font-medium text-emerald-800" id="bici-label">Bicicleta<span aria-hidden="true"> *</span></span>
+        <button
+          type="button"
+          class="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-emerald-200 px-3 py-2 text-left text-emerald-950"
+          [attr.aria-expanded]="biciAbierta()"
+          aria-labelledby="bici-label bici-valor"
+          (click)="toggleBici()"
         >
-          <option value="">Selecciona…</option>
-          @for (b of bicicletas(); track b.idBicicleta) {
-            <option [value]="b.idBicicleta">{{ labelBici(b) }}</option>
-          }
-        </select>
+          <span class="truncate" id="bici-valor">{{ etiquetaBici() }}</span>
+          <span aria-hidden="true" class="text-emerald-700">▾</span>
+        </button>
+        @if (biciAbierta()) {
+          <div class="overflow-hidden rounded-xl border border-emerald-200">
+            <button
+              type="button"
+              class="w-full border-b border-emerald-100 bg-emerald-50 px-3 py-2.5 text-left text-sm font-semibold text-emerald-900"
+              (click)="mostrarAlta()"
+            >
+              + Ingreso de ciclista nuevo
+            </button>
+            <ul class="max-h-52 overflow-y-auto bg-white">
+              @for (b of bicicletas(); track b.idBicicleta) {
+                <li>
+                  <button
+                    type="button"
+                    class="w-full px-3 py-2 text-left text-sm text-emerald-950 hover:bg-emerald-50"
+                    [class.bg-emerald-50]="form.controls.idBicicleta.value === '' + b.idBicicleta"
+                    (click)="elegirBici(b)"
+                  >
+                    {{ labelBici(b) }}
+                  </button>
+                </li>
+              } @empty {
+                <li class="px-3 py-2 text-sm text-emerald-700">No hay bicicletas activas.</li>
+              }
+            </ul>
+          </div>
+        }
         @if (campoError(form.controls.idBicicleta, 'Elige una bicicleta.'); as msg) {
           <span class="block text-xs text-red-600">{{ msg }}</span>
         }
-      </label>
+      </div>
+
+      @if (altaAbierta()) {
+        <form class="space-y-3 rounded-xl border border-emerald-100 bg-emerald-50 p-3" [formGroup]="alta" (ngSubmit)="crearIngresoNuevo()">
+          <p class="text-sm font-medium text-emerald-900">Crea al ciclista, registra su bicicleta y deja el ingreso en un espacio libre.</p>
+          @if (altaError(); as err) {
+            <div class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ err }}</div>
+          }
+          <label class="block space-y-1">
+            <span class="text-sm font-medium text-emerald-800">Nombre<span aria-hidden="true"> *</span></span>
+            <input formControlName="nombre" autocomplete="name" class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2" />
+            @if (altaCampoError(alta.controls.nombre, 'Escribe el nombre.'); as msg) {
+              <span class="block text-xs text-red-600">{{ msg }}</span>
+            }
+          </label>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="block space-y-1">
+              <span class="text-sm font-medium text-emerald-800">Tipo de documento<span aria-hidden="true"> *</span></span>
+              <select formControlName="tipoDocumento" class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2">
+                @for (t of tiposDocumento; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </label>
+            <label class="block space-y-1">
+              <span class="text-sm font-medium text-emerald-800">Documento<span aria-hidden="true"> *</span></span>
+              <input formControlName="documento" autocomplete="off" class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2" />
+              @if (altaCampoError(alta.controls.documento, 'Escribe el documento.'); as msg) {
+                <span class="block text-xs text-red-600">{{ msg }}</span>
+              }
+            </label>
+          </div>
+          <label class="block space-y-1">
+            <span class="text-sm font-medium text-emerald-800">Correo<span aria-hidden="true"> *</span></span>
+            <input type="email" formControlName="correo" autocomplete="off" class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2" />
+            @if (altaCampoError(alta.controls.correo, 'Escribe un correo.'); as msg) {
+              <span class="block text-xs text-red-600">{{ msg }}</span>
+            }
+          </label>
+          <label class="block space-y-1">
+            <span class="text-sm font-medium text-emerald-800">Teléfono<span aria-hidden="true"> *</span></span>
+            <input type="tel" formControlName="telefono" inputmode="numeric" maxlength="10" autocomplete="off" class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2" (input)="soloTelefono($event)" />
+            @if (altaCampoError(alta.controls.telefono, 'El teléfono debe tener exactamente 10 dígitos.'); as msg) {
+              <span class="block text-xs text-red-600" role="alert">{{ msg }}</span>
+            }
+          </label>
+          <label class="block space-y-1">
+            <span class="text-sm font-medium text-emerald-800">Contraseña<span aria-hidden="true"> *</span></span>
+            <input type="password" formControlName="clave" autocomplete="new-password" class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2" />
+            <span class="text-xs text-emerald-800">{{ passwordHint }}</span>
+            @if (claveError(); as claveMsg) {
+              <span class="block text-xs text-red-600">{{ claveMsg }}</span>
+            }
+          </label>
+          <label class="flex items-start gap-2 text-sm text-emerald-800">
+            <input type="checkbox" formControlName="aceptaTratamientoDatos" class="size-6 shrink-0" />
+            <span>Acepto el tratamiento de datos (Ley 1581)<span aria-hidden="true"> *</span></span>
+          </label>
+          @if (altaCampoError(alta.controls.aceptaTratamientoDatos, 'Acepta el tratamiento de datos.'); as msg) {
+            <span class="block text-xs text-red-600">{{ msg }}</span>
+          }
+          <label class="block space-y-1">
+            <span class="text-sm font-medium text-emerald-800">Marca<span aria-hidden="true"> *</span></span>
+            <input formControlName="marca" class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2" />
+            @if (altaCampoError(alta.controls.marca, 'Escribe la marca.'); as msg) {
+              <span class="block text-xs text-red-600">{{ msg }}</span>
+            }
+          </label>
+          <label class="block space-y-1">
+            <span class="text-sm font-medium text-emerald-800">Color<span aria-hidden="true"> *</span></span>
+            <input formControlName="color" class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2" />
+            @if (altaCampoError(alta.controls.color, 'Escribe el color.'); as msg) {
+              <span class="block text-xs text-red-600">{{ msg }}</span>
+            }
+          </label>
+          <label class="block space-y-1">
+            <span class="text-sm font-medium text-emerald-800">Tipo</span>
+            <select formControlName="tipo" class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2">
+              <option value="">Sin tipo</option>
+              @for (t of tipos; track t) {
+                <option [value]="t">{{ etiqueta(t) }}</option>
+              }
+            </select>
+          </label>
+          @if (alta.controls.tipo.value === 'otra') {
+            <label class="block space-y-1">
+              <span class="text-sm font-medium text-emerald-800">¿Cuál?<span aria-hidden="true"> *</span></span>
+              <input formControlName="tipoCual" class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2" />
+              @if (altaCampoError(alta.controls.tipoCual, 'Escribe cuál es.'); as msg) {
+                <span class="block text-xs text-red-600">{{ msg }}</span>
+              }
+            </label>
+          }
+          <label class="block space-y-1">
+            <span class="text-sm font-medium text-emerald-800">Número de serie<span aria-hidden="true"> *</span></span>
+            <input formControlName="numeroSerie" class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2" />
+            @if (altaCampoError(alta.controls.numeroSerie, 'Escribe el número de serie.'); as msg) {
+              <span class="block text-xs text-red-600">{{ msg }}</span>
+            }
+          </label>
+          <label class="block space-y-1">
+            <span class="text-sm font-medium text-emerald-800">Observaciones</span>
+            <input formControlName="observaciones" class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2" />
+          </label>
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="submit"
+              class="btn-primary inline-flex min-h-11 flex-1 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold"
+              [disabled]="creandoNuevo()"
+            >
+              {{ creandoNuevo() ? 'Registrando…' : 'Registrar ingreso' }}
+            </button>
+            <button
+              type="button"
+              class="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-medium text-emerald-800"
+              (click)="cerrarAlta()"
+            >
+              Cancelar
+            </button>
+          </div>
+        </form>
+      }
+
+      @if (!altaAbierta()) {
+      <form class="grid gap-3" [formGroup]="form" (ngSubmit)="submit()">
       <label class="block space-y-1">
         <span class="text-sm font-medium text-emerald-800">Reserva (opcional)</span>
         <select
@@ -72,7 +220,9 @@
       >
         {{ saving() ? 'Registrando…' : 'Registrar ingreso' }}
       </button>
-    </form>
+      </form>
+      }
+    </div>
   </div>
 
   <div pageList>
