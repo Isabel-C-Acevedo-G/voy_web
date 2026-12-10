@@ -37,7 +37,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       const message = detailMessage(err);
 
       if (err.status === 401 && !isAuthPublic(req.url)) {
-        auth.logout('Tu sesión venció. Vuelve a iniciar sesión.');
+        const text = message.toLowerCase().includes('rol')
+          ? message
+          : 'Tu sesión venció. Vuelve a iniciar sesión.';
+        auth.logout(text);
         return throwError(() => err);
       }
 
