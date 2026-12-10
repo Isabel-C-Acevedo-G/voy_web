@@ -5,10 +5,21 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   EstadoUsuario,
+  TipoDocumento,
   Usuario,
   UsuarioUpdate,
   UsuarioUpdateResponse,
 } from '../models/usuario.model';
+
+export interface AltaCiclista {
+  nombre: string;
+  tipoDocumento: TipoDocumento;
+  documento: string;
+  correo: string;
+  telefono: string;
+  clave: string;
+  aceptaTratamientoDatos: true;
+}
 
 export interface UsuarioGestion {
   nuevoEstado?: EstadoUsuario | null;
@@ -31,6 +42,10 @@ export class UsuarioService {
       params = params.set('idRol', filters.idRol);
     }
     return this.http.get<Usuario[]>(this.baseUrl, { params });
+  }
+
+  crearCiclista(data: AltaCiclista): Observable<Usuario> {
+    return this.http.post<Usuario>(this.baseUrl, data);
   }
 
   get(id: number): Observable<Usuario> {

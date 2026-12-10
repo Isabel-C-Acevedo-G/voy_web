@@ -4,15 +4,22 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@
 import { catchError, forkJoin, of } from 'rxjs';
 
 import { Bicicleta, TipoBicicleta } from '../../core/models/bicicleta.model';
-import { Usuario } from '../../core/models/usuario.model';
+import { TipoDocumento, Usuario } from '../../core/models/usuario.model';
 import { AlertService } from '../../core/services/alert.service';
 import { AuthService } from '../../core/services/auth.service';
 import { BicicletaService } from '../../core/services/bicicleta.service';
 import { RolService } from '../../core/services/rol.service';
 import { UsuarioService } from '../../core/services/usuario.service';
 import { DEFAULT_PAGE_SIZE, Pagination, pageSlice } from '../../shared/pagination/pagination';
+import { registerErrorMessage } from '../../core/utils/email-errors';
 import { etiqueta } from '../../core/utils/etiquetas';
 import { FechaPipe } from '../../core/utils/fecha';
+import {
+  PASSWORD_RULES_HINT,
+  passwordErrorMessage,
+  strongPasswordValidator,
+} from '../../core/utils/password.validators';
+import { TELEFONO_ERROR, dejarSoloDigitos, telefonoValidator } from '../../core/utils/telefono';
 import { Estado } from '../../shared/estado/estado';
 import { FormListPage } from '../../shared/form-list-page/form-list-page';
 import { Loading } from '../../shared/loading/loading';
@@ -49,6 +56,11 @@ export class Bicicletas implements OnInit {
   readonly isAdmin = computed(() => this.auth.rol() === 'administrador');
   readonly isVigilante = computed(() => this.auth.rol() === 'vigilante');
   readonly ciclistas = signal<Usuario[]>([]);
+  readonly altaAbierta = signal(false);
+  readonly creandoCiclista = signal(false);
+  readonly altaError = signal<string | null>(null);
+  readonly passwordHint = PASSWORD_RULES_HINT;
+  readonly tiposDocumento: TipoDocumento[] = ['CC', 'TI', 'CE', 'PA'];
 
   readonly tipos: TipoBicicleta[] = ['urbana', 'montaña', 'ruta', 'eléctrica', 'otra'];
   readonly etiqueta = etiqueta;
@@ -60,6 +72,16 @@ export class Bicicletas implements OnInit {
     tipo: ['' as TipoBicicleta | ''],
     tipoCual: [''],
     numeroSerie: ['', [Validators.required, Validators.maxLength(40)]],
+  });
+
+  readonly alta = this.fb.nonNullable.group({
+    nombre: ['', [Validators.required, Validators.maxLength(100)]],
+    tipoDocumento: ['CC' as TipoDocumento, Validators.required],
+    documento: ['', [Validators.required, Validators.maxLength(20)]],
+    correo: ['', [Validators.required, Validators.email]],
+    telefono: ['', [telefonoValidator()]],
+    clave: ['', [Validators.required, strongPasswordValidator()]],
+    aceptaTratamientoDatos: [false, Validators.requiredTrue],
   });
 
   ngOnInit(): void {
@@ -75,6 +97,80 @@ export class Bicicletas implements OnInit {
 
   nombreDueno(id: number): string {
     return this.ciclistas().find((u) => u.idUsuario === id)?.nombre ?? '';
+  }
+
+  abrirAlta(): void {
+    this.altaError.set(null);
+    this.altaAbierta.update((abierta) => !abierta);
+  }
+
+  soloTelefono(event: Event): void {
+    dejarSoloDigitos(this.alta.controls.telefono, event);
+  }
+
+  claveError(): string | null {
+    const control = this.alta.controls.clave;
+    if (!control.touched || !control.invalid) {
+      return null;
+    }
+    return passwordErrorMessage(control.errors);
+  }
+
+  altaCampoError(control: AbstractControl, vacio: string): string | null {
+    if (!control.touched || !control.invalid) {
+      return null;
+    }
+    if (control.hasError('telefono')) {
+      return TELEFONO_ERROR;
+    }
+    if (control.hasError('email')) {
+      return 'Este correo no es válido. Escribe otro correo.';
+    }
+    return vacio;
+  }
+
+  crearCiclista(): void {
+    this.altaError.set(null);
+    if (this.alta.invalid) {
+      this.alta.markAllAsTouched();
+      return;
+    }
+    const raw = this.alta.getRawValue();
+    this.creandoCiclista.set(true);
+    this.usuariosApi
+      .crearCiclista({
+        nombre: raw.nombre.trim(),
+        tipoDocumento: raw.tipoDocumento,
+        documento: raw.documento.trim(),
+        correo: raw.correo.trim().toLowerCase(),
+        telefono: raw.telefono.trim(),
+        clave: raw.clave,
+        aceptaTratamientoDatos: true,
+      })
+      .subscribe({
+        next: (creado) => {
+          this.creandoCiclista.set(false);
+          this.ciclistas.update((lista) =>
+            lista.some((u) => u.idUsuario === creado.idUsuario) ? lista : [...lista, creado],
+          );
+          this.form.controls.idPropietario.setValue(String(creado.idUsuario));
+          this.alta.reset({
+            nombre: '',
+            tipoDocumento: 'CC',
+            documento: '',
+            correo: '',
+            telefono: '',
+            clave: '',
+            aceptaTratamientoDatos: false,
+          });
+          this.altaAbierta.set(false);
+          this.alerts.success('Ciclista creado. Quedó elegido como dueño.');
+        },
+        error: (err: HttpErrorResponse) => {
+          this.creandoCiclista.set(false);
+          this.altaError.set(registerErrorMessage(err));
+        },
+      });
   }
 
   private cargarCiclistas(): void {
